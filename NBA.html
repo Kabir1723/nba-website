@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NBA — Official</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#ff1744;--blue:#2979ff;--gold:#ffd600;--cyan:#00e5ff;--green:#00e676;--purple:#d500f9;--orange:#ff6d00;
+  --dark:#04060d;--dark2:#080d1a;--dark3:#0c1220;--surface:#0f1825;--surface2:#141e2e;
+  --ff-d:'Bebas Neue',sans-serif;--ff-c:'Barlow Condensed',sans-serif;--ff-b:'Barlow',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--dark);color:#fff;font-family:var(--ff-b);overflow-x:hidden;cursor:none;}
+
+/* ── CUSTOM CURSOR ── */
+#cursor{position:fixed;width:12px;height:12px;border-radius:50%;background:var(--red);pointer-events:none;z-index:99999;transform:translate(-50%,-50%);transition:transform .1s,width .2s,height .2s,background .2s;mix-blend-mode:difference;}
+#cursor-ring{position:fixed;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--blue);pointer-events:none;z-index:99998;transform:translate(-50%,-50%);transition:transform .12s,width .25s,height .25s,opacity .2s;opacity:.7;}
+body:hover #cursor{opacity:1;}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:3px;}::-webkit-scrollbar-track{background:var(--dark);}::-webkit-scrollbar-thumb{background:linear-gradient(var(--red),var(--blue));}
+
+/* ── CANVAS PARTICLES ── */
+#particleCanvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.5;}
+
+/* ── NOISE OVERLAY ── */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='.04'/%3E%3C/svg%3E");pointer-events:none;z-index:1;opacity:.4;}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;transition:.3s;}
+nav::before{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(4,6,13,.97),rgba(4,6,13,.85));backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,23,68,.15);}
+.nav-inner{max-width:1400px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:64px;position:relative;z-index:2;}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none;position:relative;}
+.logo-glow{position:absolute;inset:-8px;border-radius:50%;background:radial-gradient(circle,rgba(255,23,68,.3),transparent 70%);animation:logoGlow 2s ease-in-out infinite alternate;}
+@keyframes logoGlow{from{opacity:.5;}to{opacity:1;transform:scale(1.1);}}
+.logo-svg{width:42px;height:50px;filter:drop-shadow(0 0 8px var(--red));}
+.logo-text{font-family:var(--ff-d);font-size:30px;letter-spacing:3px;background:linear-gradient(135deg,#fff,var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.nav-links{display:flex;gap:0;list-style:none;}
+.nav-links a{display:block;padding:0 1.1rem;height:64px;line-height:64px;font-family:var(--ff-c);font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.55);text-decoration:none;transition:.25s;position:relative;overflow:hidden;}
+.nav-links a::before{content:'';position:absolute;inset:0;background:linear-gradient(to right,rgba(255,23,68,.08),rgba(41,121,255,.08));transform:translateX(-100%);transition:.3s;}
+.nav-links a:hover::before,.nav-links a.active::before{transform:translateX(0);}
+.nav-links a::after{content:'';position:absolute;bottom:0;left:1.1rem;right:1.1rem;height:2px;background:linear-gradient(90deg,var(--red),var(--blue));transform:scaleX(0);transition:.25s;box-shadow:0 0 8px var(--red);}
+.nav-links a:hover{color:#fff;}.nav-links a:hover::after,.nav-links a.active::after{transform:scaleX(1);}
+.nav-links a.active{color:#fff;}
+.nav-cta{background:linear-gradient(135deg,var(--red),#c8102e);color:#fff;padding:.5rem 1.4rem;border-radius:2px;font-family:var(--ff-c);font-size:13px;font-weight:700;letter-spacing:1px;text-decoration:none;text-transform:uppercase;transition:.25s;box-shadow:0 0 20px rgba(255,23,68,.4);position:relative;overflow:hidden;}
+.nav-cta::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent 40%,rgba(255,255,255,.15));transform:translateX(-100%);transition:.3s;}
+.nav-cta:hover::before{transform:translateX(100%);}.nav-cta:hover{box-shadow:0 0 30px rgba(255,23,68,.7);}
+.cart-badge{position:relative;cursor:pointer;font-size:18px;filter:drop-shadow(0 0 6px var(--blue));}
+.cart-count{position:absolute;top:-8px;right:-8px;background:var(--red);color:#fff;font-family:var(--ff-c);font-size:10px;font-weight:700;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;transform:scale(0);transition:.3s;box-shadow:0 0 8px var(--red);}
+.cart-count.show{transform:scale(1);}
+
+/* ── PAGES ── */
+.page{display:none;min-height:100vh;padding-top:64px;position:relative;z-index:2;animation:pageIn .5s cubic-bezier(.16,1,.3,1);}
+.page.active{display:block;}
+@keyframes pageIn{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── HERO ── */
+.hero{position:relative;height:calc(100vh - 64px);min-height:650px;overflow:hidden;display:flex;align-items:center;}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 20% 50%,#0a1a3e,transparent),radial-gradient(ellipse 60% 80% at 80% 30%,#1a0008,transparent),var(--dark);}
+/* Animated mesh */
+.hero-mesh{position:absolute;inset:0;background:
+  radial-gradient(circle at 15% 85%,rgba(255,23,68,.18) 0%,transparent 40%),
+  radial-gradient(circle at 85% 15%,rgba(41,121,255,.18) 0%,transparent 40%),
+  radial-gradient(circle at 50% 50%,rgba(0,229,255,.06) 0%,transparent 60%);
+  animation:meshPulse 6s ease-in-out infinite alternate;}
+@keyframes meshPulse{0%{opacity:.7;transform:scale(1);}100%{opacity:1;transform:scale(1.05);}}
+/* Grid */
+.hero-grid{position:absolute;inset:0;
+  background-image:linear-gradient(rgba(41,121,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(41,121,255,.08) 1px,transparent 1px);
+  background-size:60px 60px;animation:gridScroll 25s linear infinite;}
+@keyframes gridScroll{0%{background-position:0 0;}100%{background-position:60px 60px;}}
+/* Scanlines */
+.hero-scanlines{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.04) 2px,rgba(0,0,0,.04) 4px);pointer-events:none;}
+/* Court arc */
+.hero-court{position:absolute;bottom:-80px;left:50%;transform:translateX(-50%);width:1000px;height:350px;border:1px solid rgba(41,121,255,.2);border-radius:50%/30px;border-bottom:none;box-shadow:0 0 60px rgba(41,121,255,.1) inset;}
+.hero-court::before{content:'';position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);width:300px;height:150px;border:1px solid rgba(41,121,255,.15);border-radius:50%/15px;border-bottom:none;}
+/* Floating ball */
+.hero-ball{position:absolute;top:18%;right:18%;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9500,#e05000,#7a2800);box-shadow:0 0 30px rgba(255,109,0,.6),0 0 80px rgba(255,109,0,.2),inset 0 0 20px rgba(0,0,0,.4);animation:ballOrbit 4s ease-in-out infinite;}
+@keyframes ballOrbit{0%,100%{transform:translate(0,0) rotate(0deg);}25%{transform:translate(-15px,-25px) rotate(90deg);}50%{transform:translate(10px,-40px) rotate(180deg);}75%{transform:translate(20px,-15px) rotate(270deg);}}
+.ball-trail{position:absolute;top:18%;right:18%;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,rgba(255,109,0,.3),transparent 70%);animation:ballTrail 4s ease-in-out infinite;filter:blur(10px);}
+@keyframes ballTrail{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(10px,-40px) scale(1.3);}}
+/* Energy rings */
+.energy-ring{position:absolute;top:18%;right:18%;width:90px;height:90px;border-radius:50%;border:1px solid rgba(255,109,0,.4);animation:ringExpand 2s ease-out infinite;}
+@keyframes ringExpand{0%{transform:scale(1);opacity:.8;}100%{transform:scale(3);opacity:0;}}
+.energy-ring:nth-child(2){animation-delay:.7s;}
+.energy-ring:nth-child(3){animation-delay:1.4s;}
+/* Content */
+.hero-content{position:relative;z-index:5;max-width:1400px;margin:0 auto;padding:0 2rem;width:100%;}
+.hero-eyebrow{font-family:var(--ff-c);font-size:13px;font-weight:700;letter-spacing:5px;text-transform:uppercase;margin-bottom:1rem;animation:slideUp .7s ease .1s both;display:flex;align-items:center;gap:.6rem;}
+.eyebrow-dot{width:6px;height:6px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red);animation:dotPulse 1.5s ease-in-out infinite;}
+@keyframes dotPulse{0%,100%{box-shadow:0 0 6px var(--red);}50%{box-shadow:0 0 20px var(--red),0 0 40px rgba(255,23,68,.4);}}
+.eyebrow-text{background:linear-gradient(90deg,var(--red),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-title{font-family:var(--ff-d);font-size:clamp(70px,9.5vw,140px);line-height:.92;margin-bottom:1.5rem;animation:slideUp .7s ease .2s both;}
+.hero-title .t1{display:block;color:#fff;text-shadow:0 0 40px rgba(255,255,255,.1);}
+.hero-title .t2{display:block;background:linear-gradient(135deg,var(--red),#ff6d00,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 30px rgba(255,23,68,.5));animation:titleGlow 3s ease-in-out infinite alternate;}
+@keyframes titleGlow{from{filter:drop-shadow(0 0 20px rgba(255,23,68,.4));}to{filter:drop-shadow(0 0 50px rgba(255,109,0,.8));}}
+.hero-title .t3{display:block;color:rgba(255,255,255,.15);-webkit-text-stroke:1px rgba(255,255,255,.2);}
+.hero-sub{font-family:var(--ff-c);font-size:17px;font-weight:400;color:rgba(255,255,255,.5);max-width:500px;line-height:1.7;margin-bottom:2.5rem;animation:slideUp .7s ease .3s both;}
+.hero-actions{display:flex;gap:1rem;animation:slideUp .7s ease .4s both;}
+.btn-fire{background:linear-gradient(135deg,var(--red),#ff6d00);color:#fff;padding:.9rem 2.4rem;font-family:var(--ff-c);font-size:15px;font-weight:700;letter-spacing:1px;text-transform:uppercase;border:none;border-radius:2px;cursor:pointer;transition:.25s;text-decoration:none;display:inline-block;position:relative;overflow:hidden;box-shadow:0 0 25px rgba(255,23,68,.5);}
+.btn-fire::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent 40%,rgba(255,255,255,.2));transform:translateX(-100%);transition:.4s;}
+.btn-fire:hover::before{transform:translateX(100%);}
+.btn-fire:hover{box-shadow:0 0 50px rgba(255,23,68,.8),0 8px 30px rgba(255,23,68,.4);transform:translateY(-3px);}
+.btn-electric{background:transparent;color:#fff;padding:.9rem 2.4rem;font-family:var(--ff-c);font-size:15px;font-weight:700;letter-spacing:1px;text-transform:uppercase;border:1.5px solid rgba(41,121,255,.5);border-radius:2px;cursor:pointer;transition:.25s;text-decoration:none;display:inline-block;position:relative;overflow:hidden;}
+.btn-electric::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(41,121,255,.1),rgba(0,229,255,.1));transform:scale(0);transition:.3s;border-radius:2px;}
+.btn-electric:hover::before{transform:scale(1);}
+.btn-electric:hover{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 25px rgba(0,229,255,.3);transform:translateY(-3px);}
+@keyframes slideUp{from{opacity:0;transform:translateY(35px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── SCOREBOARD BAR ── */
+.scoreboard-bar{background:linear-gradient(90deg,rgba(255,23,68,.15),rgba(41,121,255,.15));border-bottom:1px solid rgba(255,255,255,.06);padding:.5rem 0;overflow:hidden;position:relative;}
+.scoreboard-bar::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,23,68,.05),rgba(41,121,255,.05),transparent);animation:sbSweep 4s linear infinite;}
+@keyframes sbSweep{0%{transform:translateX(-100%);}100%{transform:translateX(100%);}}
+.scoreboard-inner{max-width:1400px;margin:0 auto;display:flex;gap:1.5rem;align-items:center;overflow-x:auto;scrollbar-width:none;padding:0 2rem;position:relative;z-index:2;}
+.sb-label{font-family:var(--ff-c);font-size:10px;font-weight:700;letter-spacing:3px;color:var(--red);text-transform:uppercase;white-space:nowrap;text-shadow:0 0 10px var(--red);}
+.sb-game{display:flex;align-items:center;gap:.5rem;white-space:nowrap;padding:.3rem .9rem;border-radius:2px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);transition:.2s;cursor:pointer;}
+.sb-game:hover{border-color:rgba(41,121,255,.4);background:rgba(41,121,255,.08);}
+.sb-team{font-family:var(--ff-c);font-size:13px;font-weight:700;letter-spacing:1px;}
+.sb-score{font-family:var(--ff-d);font-size:17px;color:var(--gold);text-shadow:0 0 10px rgba(255,214,0,.5);}
+.sb-status{font-family:var(--ff-c);font-size:11px;color:var(--red);animation:pulse 1.2s ease-in-out infinite;text-shadow:0 0 8px var(--red);}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+/* ── SECTION ── */
+.section{padding:5rem 2rem;max-width:1400px;margin:0 auto;}
+.section-header{margin-bottom:3rem;}
+.section-eyebrow{font-family:var(--ff-c);font-size:11px;font-weight:700;letter-spacing:5px;text-transform:uppercase;margin-bottom:.6rem;display:flex;align-items:center;gap:.5rem;}
+.ey-line{width:30px;height:1.5px;background:linear-gradient(90deg,var(--red),transparent);}
+.ey-text{background:linear-gradient(90deg,var(--red),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.section-title{font-family:var(--ff-d);font-size:clamp(38px,5vw,68px);line-height:.95;}
+.section-title .hi{background:linear-gradient(135deg,var(--blue),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.section-divider{width:80px;height:3px;background:linear-gradient(90deg,var(--red),var(--blue),var(--cyan));margin-top:.8rem;box-shadow:0 0 12px rgba(255,23,68,.4);}
+
+/* ── LEADER CARDS ── */
+.leaders-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;}
+.leader-card{background:linear-gradient(135deg,var(--surface),var(--surface2));border:1px solid rgba(255,255,255,.06);border-radius:4px;padding:1.8rem;text-align:center;position:relative;overflow:hidden;transition:.3s;cursor:pointer;}
+.leader-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,23,68,.05),rgba(41,121,255,.05));opacity:0;transition:.3s;}
+.leader-card:hover::before{opacity:1;}
+.leader-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--red),var(--blue),var(--cyan));box-shadow:0 0 15px rgba(255,23,68,.6);}
+.leader-card:hover{transform:translateY(-8px);border-color:rgba(41,121,255,.3);box-shadow:0 20px 60px rgba(0,0,0,.4),0 0 40px rgba(41,121,255,.1);}
+.leader-cat{font-family:var(--ff-c);font-size:10px;font-weight:700;letter-spacing:3px;color:rgba(255,255,255,.35);text-transform:uppercase;margin-bottom:1rem;}
+.leader-num{font-family:var(--ff-d);font-size:56px;line-height:1;background:linear-gradient(135deg,#fff,var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 15px rgba(0,229,255,.3));}
+.leader-unit{font-family:var(--ff-c);font-size:12px;color:rgba(255,255,255,.3);margin-bottom:.6rem;}
+.leader-name{font-family:var(--ff-c);font-size:17px;font-weight:700;color:#fff;}
+.leader-team{font-family:var(--ff-c);font-size:12px;color:rgba(255,255,255,.35);}
+
+/* ── STANDINGS ── */
+.standings-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem;}
+.conference-block{background:linear-gradient(135deg,var(--surface),var(--dark2));border:1px solid rgba(255,255,255,.06);border-radius:4px;overflow:hidden;}
+.conf-header{background:linear-gradient(90deg,rgba(255,23,68,.2),rgba(41,121,255,.2));padding:1rem 1.5rem;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,.07);}
+.conf-name{font-family:var(--ff-d);font-size:22px;letter-spacing:1px;background:linear-gradient(135deg,#fff,var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.conf-cols{display:grid;grid-template-columns:2.5rem 1fr 3rem 3rem 4rem;gap:0;padding:.6rem 1.5rem;border-bottom:1px solid rgba(255,255,255,.04);font-family:var(--ff-c);font-size:10px;font-weight:700;letter-spacing:2px;color:rgba(255,255,255,.3);text-transform:uppercase;}
+.standing-row{display:grid;grid-template-columns:2.5rem 1fr 3rem 3rem 4rem;gap:0;padding:.7rem 1.5rem;border-bottom:1px solid rgba(255,255,255,.03);align-items:center;transition:.2s;cursor:pointer;position:relative;}
+.standing-row::before{content:'';position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,rgba(255,23,68,.15),transparent);transition:.2s;}
+.standing-row:hover::before{width:100%;}
+.standing-row:hover{background:rgba(255,255,255,.02);}
+.standing-rank{font-family:var(--ff-c);font-size:13px;font-weight:700;color:rgba(255,255,255,.3);position:relative;z-index:1;}
+.standing-rank.top{color:var(--gold);text-shadow:0 0 8px rgba(255,214,0,.5);}
+.standing-team{display:flex;align-items:center;gap:.6rem;font-family:var(--ff-c);font-size:14px;font-weight:700;position:relative;z-index:1;}
+.team-dot{width:8px;height:8px;border-radius:50%;box-shadow:0 0 6px currentColor;}
+.standing-w,.standing-l{font-family:var(--ff-c);font-size:14px;text-align:center;color:rgba(255,255,255,.6);position:relative;z-index:1;}
+.standing-pct{font-family:var(--ff-c);font-size:14px;font-weight:700;text-align:center;position:relative;z-index:1;}
+
+/* ── NEWS ── */
+.news-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;}
+.news-card{border-radius:4px;overflow:hidden;background:linear-gradient(135deg,var(--surface),var(--dark2));border:1px solid rgba(255,255,255,.05);cursor:pointer;transition:.3s;position:relative;}
+.news-card:hover{transform:translateY(-8px);border-color:rgba(41,121,255,.3);box-shadow:0 25px 60px rgba(0,0,0,.5),0 0 30px rgba(41,121,255,.08);}
+.news-img{height:210px;display:flex;align-items:center;justify-content:center;font-size:64px;position:relative;overflow:hidden;}
+.news-img-bg{position:absolute;inset:0;background:linear-gradient(135deg,#0d1a3e,#1a0a14);transition:.4s;}
+.news-card:hover .news-img-bg{transform:scale(1.08);}
+.news-img-glow{position:absolute;inset:0;opacity:0;transition:.3s;}
+.news-card:hover .news-img-glow{opacity:1;}
+.news-emoji{position:relative;z-index:2;font-size:56px;filter:drop-shadow(0 0 20px rgba(255,255,255,.3));}
+.news-tag{position:absolute;top:1rem;left:1rem;background:linear-gradient(135deg,var(--red),#ff6d00);color:#fff;font-family:var(--ff-c);font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:.2rem .7rem;border-radius:2px;z-index:3;box-shadow:0 0 12px rgba(255,23,68,.5);}
+.news-body{padding:1.3rem;}
+.news-title{font-family:var(--ff-c);font-size:18px;font-weight:700;line-height:1.35;margin-bottom:.5rem;}
+.news-meta{font-size:12px;color:rgba(255,255,255,.3);font-family:var(--ff-c);letter-spacing:.5px;}
+
+/* ── GAMES PAGE ── */
+.games-hero{background:linear-gradient(135deg,#04060d,#0d1a3e,#1a0a14);padding:4rem 2rem;text-align:center;position:relative;overflow:hidden;}
+.games-hero::before{content:'SCOREBOARD';font-family:var(--ff-d);font-size:180px;color:rgba(255,255,255,.02);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;letter-spacing:10px;}
+.games-hero-title{font-family:var(--ff-d);font-size:clamp(50px,7vw,90px);background:linear-gradient(135deg,#fff,var(--blue),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;position:relative;filter:drop-shadow(0 0 30px rgba(41,121,255,.4));}
+.games-hero-sub{font-family:var(--ff-c);font-size:15px;color:rgba(255,255,255,.4);margin-top:.6rem;letter-spacing:2px;position:relative;}
+.date-nav{display:flex;gap:.5rem;overflow-x:auto;padding:1.5rem 2rem;max-width:1400px;margin:0 auto;scrollbar-width:none;}
+.date-btn{flex-shrink:0;padding:.6rem 1.3rem;border-radius:2px;border:1px solid rgba(255,255,255,.08);background:transparent;color:rgba(255,255,255,.4);font-family:var(--ff-c);font-size:13px;font-weight:700;cursor:pointer;transition:.25s;text-align:center;min-width:72px;}
+.date-btn:hover,.date-btn.active{background:linear-gradient(135deg,rgba(255,23,68,.2),rgba(41,121,255,.2));border-color:rgba(41,121,255,.5);color:#fff;box-shadow:0 0 15px rgba(41,121,255,.2);}
+.date-btn .day{display:block;font-size:10px;opacity:.6;margin-bottom:2px;}
+.games-list{max-width:1400px;margin:0 auto;padding:0 2rem 4rem;}
+.game-card{background:linear-gradient(135deg,var(--surface),var(--dark2));border:1px solid rgba(255,255,255,.05);border-radius:4px;margin-bottom:1rem;overflow:hidden;transition:.3s;cursor:pointer;position:relative;}
+.game-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(to bottom,var(--red),var(--blue));opacity:0;transition:.3s;}
+.game-card:hover::before{opacity:1;}
+.game-card:hover{transform:translateX(6px);border-color:rgba(41,121,255,.25);box-shadow:0 10px 40px rgba(0,0,0,.4);}
+.game-header{background:rgba(255,255,255,.03);padding:.5rem 1.5rem;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,.04);}
+.game-network{font-family:var(--ff-c);font-size:11px;color:var(--gold);font-weight:700;letter-spacing:1.5px;text-shadow:0 0 8px rgba(255,214,0,.4);}
+.game-time{font-family:var(--ff-c);font-size:13px;color:rgba(255,255,255,.4);}
+.game-body{padding:1.3rem 1.5rem;display:grid;grid-template-columns:1fr auto 1fr;gap:1rem;align-items:center;}
+.game-team{display:flex;align-items:center;gap:1rem;}
+.game-team.away{flex-direction:row-reverse;text-align:right;}
+.team-logo-big{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--ff-c);font-size:15px;font-weight:700;flex-shrink:0;border:2px solid rgba(255,255,255,.1);transition:.3s;}
+.game-card:hover .team-logo-big{box-shadow:0 0 20px rgba(255,255,255,.1);}
+.team-info .tname{font-family:var(--ff-d);font-size:24px;letter-spacing:1px;}
+.team-info .trecord{font-family:var(--ff-c);font-size:12px;color:rgba(255,255,255,.35);}
+.game-vs{font-family:var(--ff-c);font-size:12px;color:rgba(255,255,255,.25);font-weight:700;letter-spacing:2px;text-align:center;}
+.gscore{font-family:var(--ff-d);font-size:44px;letter-spacing:3px;background:linear-gradient(135deg,#fff,var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-align:center;}
+.glive{background:linear-gradient(135deg,var(--red),#ff6d00);color:#fff;font-family:var(--ff-c);font-size:10px;font-weight:700;letter-spacing:1px;padding:.2rem .6rem;border-radius:2px;margin-top:.4rem;display:inline-block;animation:pulse 1.2s infinite;box-shadow:0 0 12px rgba(255,23,68,.6);}
+
+/* ── ANALYSIS ── */
+.analysis-layout{max-width:1400px;margin:0 auto;padding:3rem 2rem;display:grid;grid-template-columns:1fr 300px;gap:2rem;}
+.stat-chart-card{background:linear-gradient(135deg,var(--surface),var(--dark2));border:1px solid rgba(255,255,255,.05);border-radius:4px;padding:1.5rem;margin-bottom:1.5rem;position:relative;overflow:hidden;}
+.stat-chart-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--blue),var(--cyan),transparent);}
+.chart-title{font-family:var(--ff-c);font-size:16px;font-weight:700;margin-bottom:1.3rem;display:flex;justify-content:space-between;align-items:center;color:#fff;}
+.chart-legend{display:flex;gap:1rem;}
+.legend-item{display:flex;align-items:center;gap:.4rem;font-family:var(--ff-c);font-size:12px;color:rgba(255,255,255,.5);}
+.legend-dot{width:8px;height:8px;border-radius:50%;}
+.bar-chart{display:flex;align-items:flex-end;gap:.5rem;height:160px;padding-top:1rem;}
+.bar-col{display:flex;flex-direction:column;align-items:center;gap:.3rem;flex:1;}
+.bar-fill{width:100%;border-radius:2px 2px 0 0;transition:height .8s cubic-bezier(.16,1,.3,1);cursor:pointer;position:relative;}
+.bar-fill:hover{filter:brightness(1.3);}
+.bar-label{font-family:var(--ff-c);font-size:10px;color:rgba(255,255,255,.3);}
+.player-compare{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
+.player-stat-col{padding:1.2rem;background:rgba(255,255,255,.02);border-radius:4px;border:1px solid rgba(255,255,255,.04);}
+.pstat-name{font-family:var(--ff-c);font-size:15px;font-weight:700;margin-bottom:1rem;}
+.pstat-row{display:flex;align-items:center;gap:.6rem;margin-bottom:.7rem;}
+.pstat-label{font-family:var(--ff-c);font-size:11px;color:rgba(255,255,255,.4);min-width:36px;}
+.pstat-bar{flex:1;height:5px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden;}
+.pstat-fill{height:100%;border-radius:3px;transition:width 1s cubic-bezier(.16,1,.3,1);}
+.pstat-val{font-family:var(--ff-c);font-size:12px;font-weight:700;min-width:30px;text-align:right;}
+.sidebar-card{background:linear-gradient(135deg,var(--surface),var(--dark2));border:1px solid rgba(255,255,255,.05);border-radius:4px;padding:1.2rem;margin-bottom:1.2rem;position:relative;overflow:hidden;}
+.sidebar-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--red),var(--blue));}
+.sidebar-title{font-family:var(--ff-c);font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:1rem;}
+.trend-row{display:flex;justify-content:space-between;align-items:center;padding:.55rem 0;border-bottom:1px solid rgba(255,255,255,.04);font-family:var(--ff-c);font-size:14px;}
+.trend-row:last-child{border-bottom:none;}
+
+/* ── HISTORY ── */
+.history-hero{height:55vh;min-height:420px;background:linear-gradient(135deg,#04060d,#0d1a3e,#1a0a14);display:flex;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden;}
+.history-hero::before{content:'1946';font-family:var(--ff-d);font-size:350px;color:rgba(255,255,255,.02);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;}
+.history-mesh{position:absolute;inset:0;background:radial-gradient(circle at 30% 70%,rgba(255,23,68,.12),transparent 50%),radial-gradient(circle at 70% 30%,rgba(41,121,255,.12),transparent 50%);}
+.history-title{font-family:var(--ff-d);font-size:clamp(52px,8vw,110px);background:linear-gradient(135deg,#fff,var(--blue),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;position:relative;filter:drop-shadow(0 0 40px rgba(41,121,255,.5));}
+.timeline{max-width:860px;margin:0 auto;padding:2rem;position:relative;}
+.timeline::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,var(--red),var(--blue),var(--cyan),var(--purple));transform:translateX(-50%);box-shadow:0 0 15px rgba(41,121,255,.3);}
+.timeline-item{display:grid;grid-template-columns:1fr 60px 1fr;gap:1rem;margin-bottom:3rem;align-items:center;}
+.tl-content{background:linear-gradient(135deg,var(--surface),var(--dark2));border:1px solid rgba(255,255,255,.06);border-radius:4px;padding:1.3rem;cursor:pointer;transition:.3s;position:relative;overflow:hidden;}
+.tl-content::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--red),var(--blue));}
+.tl-content:hover{border-color:rgba(41,121,255,.4);transform:scale(1.02);box-shadow:0 10px 40px rgba(0,0,0,.5),0 0 20px rgba(41,121,255,.1);}
+.tl-year{font-family:var(--ff-d);font-size:32px;line-height:1;background:linear-gradient(135deg,var(--red),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.tl-event{font-family:var(--ff-c);font-size:15px;font-weight:700;margin-top:.3rem;color:#fff;}
+.tl-desc{font-family:var(--ff-b);font-size:13px;color:rgba(255,255,255,.45);margin-top:.5rem;line-height:1.6;}
+.tl-dot{width:16px;height:16px;border-radius:50%;background:var(--dark);border:2px solid var(--blue);margin:0 auto;position:relative;z-index:2;box-shadow:0 0 12px var(--blue),0 0 24px rgba(41,121,255,.4);}
+.legends-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;max-width:1400px;margin:0 auto;padding:2rem;}
+.legend-card{background:linear-gradient(135deg,var(--surface),var(--dark2));border:1px solid rgba(255,255,255,.06);border-radius:4px;overflow:hidden;cursor:pointer;transition:.3s;position:relative;}
+.legend-card::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,23,68,.04),rgba(41,121,255,.04));opacity:0;transition:.3s;}
+.legend-card:hover::after{opacity:1;}
+.legend-card:hover{border-color:rgba(255,214,0,.3);transform:translateY(-8px);box-shadow:0 25px 60px rgba(0,0,0,.5),0 0 30px rgba(255,214,0,.1);}
+.legend-header{padding:2rem 1.5rem 1rem;text-align:center;position:relative;overflow:hidden;}
+.legend-header-bg{position:absolute;inset:0;opacity:.15;}
+.legend-number{font-family:var(--ff-d);font-size:80px;line-height:1;color:rgba(255,255,255,.06);position:absolute;top:.3rem;right:.8rem;}
+.legend-name{font-family:var(--ff-d);font-size:22px;letter-spacing:1px;position:relative;z-index:2;}
+.legend-teams{font-family:var(--ff-c);font-size:11px;color:rgba(255,255,255,.4);margin-top:.3rem;position:relative;z-index:2;}
+.legend-body{padding:1rem 1.5rem;}
+.legend-stat{display:flex;justify-content:space-between;padding:.4rem 0;border-bottom:1px solid rgba(255,255,255,.04);font-family:var(--ff-c);font-size:13px;}
+.legend-stat:last-child{border-bottom:none;}
+.legend-stat .lkey{color:rgba(255,255,255,.35);}
+.legend-stat .lval{font-weight:700;color:#fff;}
+
+/* ── ABOUT ── */
+.about-split{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;max-width:1400px;margin:0 auto;padding:4rem 2rem;}
+.about-visual{height:520px;border-radius:4px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.about-visual-bg{position:absolute;inset:0;background:linear-gradient(135deg,#0d1a3e,#1d428a,#0a0a2a);}
+.about-visual-glow{position:absolute;inset:0;background:radial-gradient(circle at 30% 40%,rgba(255,23,68,.2),transparent 50%),radial-gradient(circle at 70% 60%,rgba(41,121,255,.2),transparent 50%);}
+.about-bg-text{font-family:var(--ff-d);font-size:180px;color:rgba(255,255,255,.04);position:relative;z-index:2;-webkit-text-stroke:1px rgba(255,255,255,.08);letter-spacing:10px;}
+.about-visual-rings{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
+.about-ring{position:absolute;border-radius:50%;border:1px solid;animation:aboutRing 4s ease-in-out infinite;}
+@keyframes aboutRing{0%,100%{transform:scale(1);opacity:.3;}50%{transform:scale(1.05);opacity:.7;}}
+.about-text h1{font-family:var(--ff-d);font-size:clamp(44px,5vw,72px);line-height:.95;margin-bottom:1.5rem;}
+.about-text .red{background:linear-gradient(135deg,var(--red),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.about-text p{font-size:14.5px;color:rgba(255,255,255,.55);line-height:1.85;margin-bottom:1.2rem;}
+.about-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:2rem;}
+.about-stat{text-align:center;padding:1.2rem;border:1px solid rgba(255,255,255,.07);border-radius:4px;background:linear-gradient(135deg,var(--surface),var(--dark2));transition:.3s;cursor:pointer;}
+.about-stat:hover{border-color:rgba(41,121,255,.4);box-shadow:0 0 20px rgba(41,121,255,.1);}
+.about-stat .num{font-family:var(--ff-d);font-size:38px;background:linear-gradient(135deg,var(--red),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.about-stat .lbl{font-family:var(--ff-c);font-size:11px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:1.5px;}
+.mission-block{background:linear-gradient(135deg,rgba(255,23,68,.12),rgba(41,121,255,.12));padding:5rem 2rem;text-align:center;position:relative;overflow:hidden;border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06);}
+.mission-block::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(41,121,255,.1),transparent 70%);}
+.mission-block h2{font-family:var(--ff-d);font-size:clamp(36px,5vw,60px);background:linear-gradient(135deg,#fff,var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:1rem;position:relative;}
+.mission-block p{font-size:16px;color:rgba(255,255,255,.6);max-width:700px;margin:0 auto;line-height:1.85;position:relative;}
+.team-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;max-width:1400px;margin:0 auto;padding:4rem 2rem;}
+.team-member{background:linear-gradient(135deg,var(--surface),var(--dark2));border:1px solid rgba(255,255,255,.06);border-radius:4px;padding:1.8rem;text-align:center;transition:.3s;}
+.team-member:hover{border-color:rgba(41,121,255,.3);transform:translateY(-4px);box-shadow:0 15px 40px rgba(0,0,0,.4);}
+.member-avatar{width:72px;height:72px;border-radius:50%;margin:0 auto 1rem;font-family:var(--ff-d);font-size:26px;display:flex;align-items:center;justify-content:center;position:relative;}
+.member-avatar::after{content:'';position:absolute;inset:-3px;border-radius:50%;border:1px solid rgba(255,255,255,.1);}
+.member-name{font-family:var(--ff-c);font-size:17px;font-weight:700;}
+.member-role{font-family:var(--ff-c);font-size:12px;color:rgba(255,255,255,.35);margin-top:.3rem;}
+
+/* ── STORE ── */
+.store-hero{padding:4rem 2rem;text-align:center;position:relative;overflow:hidden;}
+.store-hero-bg{position:absolute;inset:0;background:linear-gradient(135deg,#04060d,#1a0000,#04060d);}
+.store-hero-mesh{position:absolute;inset:0;background:radial-gradient(circle at 20% 50%,rgba(255,23,68,.2),transparent 40%),radial-gradient(circle at 80% 50%,rgba(255,109,0,.15),transparent 40%);}
+.store-hero h1{font-family:var(--ff-d);font-size:clamp(48px,7vw,90px);background:linear-gradient(135deg,var(--red),var(--orange),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;position:relative;filter:drop-shadow(0 0 30px rgba(255,23,68,.5));}
+.store-hero p{font-family:var(--ff-c);font-size:15px;color:rgba(255,255,255,.45);position:relative;margin-top:.6rem;letter-spacing:2px;}
+.store-controls{max-width:1400px;margin:0 auto;padding:1.5rem 2rem;display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.05);}
+.store-search{flex:1;min-width:200px;background:var(--surface);border:1px solid rgba(255,255,255,.08);border-radius:2px;padding:.65rem 1rem;color:#fff;font-family:var(--ff-c);font-size:14px;outline:none;transition:.25s;}
+.store-search:focus{border-color:rgba(41,121,255,.5);box-shadow:0 0 15px rgba(41,121,255,.1);}
+.filter-btn{padding:.6rem 1.2rem;border-radius:2px;border:1px solid rgba(255,255,255,.08);background:transparent;color:rgba(255,255,255,.5);font-family:var(--ff-c);font-size:12px;font-weight:700;cursor:pointer;transition:.25s;text-transform:uppercase;letter-spacing:.5px;}
+.filter-btn:hover,.filter-btn.active{background:linear-gradient(135deg,rgba(255,23,68,.2),rgba(41,121,255,.2));border-color:rgba(41,121,255,.4);color:#fff;box-shadow:0 0 15px rgba(41,121,255,.15);}
+.store-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;max-width:1400px;margin:0 auto;padding:1.5rem 2rem 4rem;}
+.store-item{background:linear-gradient(135deg,var(--surface),var(--dark2));border:1px solid rgba(255,255,255,.05);border-radius:4px;overflow:hidden;cursor:pointer;transition:.3s;position:relative;}
+.store-item:hover{transform:translateY(-6px);border-color:rgba(41,121,255,.3);box-shadow:0 20px 50px rgba(0,0,0,.5),0 0 20px rgba(41,121,255,.06);}
+.store-item:hover .item-actions{opacity:1;transform:translateY(0);}
+.item-img{height:155px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.item-img-bg{position:absolute;inset:0;opacity:.15;transition:.4s;}
+.store-item:hover .item-img-bg{opacity:.25;transform:scale(1.1);}
+.item-badge{position:absolute;top:.5rem;left:.5rem;font-family:var(--ff-c);font-size:9px;font-weight:700;letter-spacing:.5px;padding:.18rem .5rem;border-radius:2px;z-index:2;text-transform:uppercase;}
+.item-badge.sale{background:linear-gradient(135deg,var(--red),var(--orange));color:#fff;box-shadow:0 0 8px rgba(255,23,68,.4);}
+.item-badge.new{background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff;box-shadow:0 0 8px rgba(41,121,255,.4);}
+.item-emoji{font-size:44px;position:relative;z-index:2;filter:drop-shadow(0 4px 12px rgba(0,0,0,.4));}
+.item-body{padding:.8rem;}
+.item-team{font-family:var(--ff-c);font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:.3rem;}
+.item-name{font-family:var(--ff-c);font-size:13px;font-weight:700;line-height:1.3;margin-bottom:.5rem;color:#fff;}
+.item-price{font-family:var(--ff-d);font-size:17px;color:#fff;}
+.item-price .orig{font-size:11px;color:rgba(255,255,255,.25);text-decoration:line-through;margin-left:.3rem;font-family:var(--ff-c);}
+.item-actions{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(135deg,rgba(41,121,255,.9),rgba(0,229,255,.9));padding:.65rem;display:flex;gap:.4rem;opacity:0;transform:translateY(6px);transition:.25s;}
+.add-btn{flex:1;background:rgba(255,255,255,.15);color:#fff;font-family:var(--ff-c);font-size:11px;font-weight:700;letter-spacing:.5px;border:1px solid rgba(255,255,255,.2);border-radius:2px;padding:.4rem;cursor:pointer;text-transform:uppercase;transition:.2s;}
+.add-btn:hover{background:rgba(255,255,255,.25);}
+.wish-btn{width:34px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:2px;cursor:pointer;color:#fff;font-size:14px;transition:.2s;}
+.wish-btn:hover{background:rgba(255,23,68,.3);}
+.store-pagination{display:flex;justify-content:center;gap:.5rem;padding:2rem;max-width:1400px;margin:0 auto;}
+.page-btn{width:36px;height:36px;border-radius:2px;border:1px solid rgba(255,255,255,.08);background:transparent;color:rgba(255,255,255,.5);font-family:var(--ff-c);font-size:13px;font-weight:700;cursor:pointer;transition:.25s;}
+.page-btn:hover,.page-btn.active{background:linear-gradient(135deg,var(--red),var(--orange));border-color:transparent;color:#fff;box-shadow:0 0 15px rgba(255,23,68,.4);}
+
+/* ── FOOTER ── */
+footer{background:linear-gradient(to bottom,var(--dark),#020408);border-top:1px solid rgba(255,255,255,.04);padding:3rem 2rem 1.5rem;position:relative;z-index:2;}
+.footer-inner{max-width:1400px;margin:0 auto;}
+.footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:2rem;margin-bottom:2.5rem;}
+.footer-logo{font-family:var(--ff-d);font-size:40px;letter-spacing:3px;background:linear-gradient(135deg,#fff,var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:.4rem;}
+.footer-tagline{font-family:var(--ff-c);font-size:12px;color:var(--red);letter-spacing:3px;text-transform:uppercase;text-shadow:0 0 10px rgba(255,23,68,.4);}
+.footer-col h4{font-family:var(--ff-c);font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:.8rem;}
+.footer-col a{display:block;font-family:var(--ff-c);font-size:14px;color:rgba(255,255,255,.5);text-decoration:none;margin-bottom:.4rem;transition:.2s;}
+.footer-col a:hover{color:#fff;padding-left:4px;}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.04);padding-top:1.5rem;display:flex;justify-content:space-between;align-items:center;}
+.footer-bottom p{font-family:var(--ff-c);font-size:12px;color:rgba(255,255,255,.2);}
+.social-links{display:flex;gap:.6rem;}
+.social-btn{width:34px;height:34px;border-radius:2px;border:1px solid rgba(255,255,255,.08);background:transparent;color:rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.25s;font-size:13px;}
+.social-btn:hover{background:linear-gradient(135deg,rgba(255,23,68,.2),rgba(41,121,255,.2));border-color:rgba(41,121,255,.4);color:#fff;box-shadow:0 0 12px rgba(41,121,255,.2);}
+
+
+/* ── PRODUCT IMAGE FIXES ── */
+.item-img img { display:block; }
+.item-img .prod-svg { position:relative; z-index:2; width:80px; height:80px; }
+.news-img img { display:block; }
+.leader-card img { display:block; }
+.legend-header img { display:block; }
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:2rem;right:2rem;background:linear-gradient(135deg,rgba(41,121,255,.95),rgba(0,229,255,.95));color:#fff;font-family:var(--ff-c);font-size:14px;font-weight:700;padding:.9rem 1.6rem;border-radius:4px;border-left:3px solid var(--cyan);z-index:9999;transform:translateX(120%);transition:.35s cubic-bezier(.16,1,.3,1);backdrop-filter:blur(10px);box-shadow:0 10px 40px rgba(0,0,0,.5),0 0 20px rgba(41,121,255,.3);}
+.toast.show{transform:translateX(0);}
+
+/* ── LOADER ── */
+.page-loader{position:fixed;inset:0;background:var(--dark);z-index:9998;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;transition:opacity .6s;}
+.page-loader.hidden{opacity:0;pointer-events:none;}
+.loader-logo{font-family:var(--ff-d);font-size:60px;background:linear-gradient(135deg,var(--red),var(--blue),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:loaderPulse 1s ease-in-out infinite alternate;}
+@keyframes loaderPulse{from{filter:drop-shadow(0 0 10px rgba(255,23,68,.3));}to{filter:drop-shadow(0 0 30px rgba(41,121,255,.8));}}
+.loader-bar{width:200px;height:2px;background:rgba(255,255,255,.1);border-radius:1px;overflow:hidden;}
+.loader-fill{width:0;height:100%;background:linear-gradient(90deg,var(--red),var(--blue),var(--cyan));animation:loaderFill 0.7s ease forwards;}
+@keyframes loaderFill{to{width:100%;}}
+
+/* ── LOGIN OVERLAY ── */
+#login-overlay{
+  position:fixed;inset:0;z-index:99997;
+  background:var(--dark);
+  display:flex;align-items:center;justify-content:center;
+  animation:none;
+}
+#login-overlay.fade-out{animation:loginFadeOut .6s ease forwards;}
+@keyframes loginFadeOut{to{opacity:0;transform:scale(1.03);pointer-events:none;}}
+
+.login-split{
+  display:grid;grid-template-columns:1fr 1fr;
+  width:100%;max-width:1100px;min-height:580px;
+  background:var(--surface);
+  border:1px solid rgba(255,255,255,.06);
+  border-radius:4px;
+  overflow:hidden;
+  box-shadow:0 40px 120px rgba(0,0,0,.8),0 0 60px rgba(255,23,68,.08);
+  margin:20px;
+}
+
+/* Left decorative panel */
+.login-art{
+  position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#04060d,#0d1a3e,#1a0008);
+  display:flex;flex-direction:column;justify-content:flex-end;padding:3rem;
+}
+.login-art-mesh{
+  position:absolute;inset:0;
+  background:radial-gradient(circle at 30% 40%,rgba(255,23,68,.2),transparent 50%),
+             radial-gradient(circle at 75% 70%,rgba(41,121,255,.2),transparent 50%);
+  animation:meshPulse 5s ease-in-out infinite alternate;
+}
+.login-art-grid{
+  position:absolute;inset:0;
+  background-image:linear-gradient(rgba(41,121,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(41,121,255,.06) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+.login-art-ball{
+  position:absolute;top:12%;right:12%;
+  width:70px;height:70px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#ff9500,#e05000,#7a2800);
+  box-shadow:0 0 30px rgba(255,109,0,.6),0 0 80px rgba(255,109,0,.15);
+  animation:ballOrbit 4s ease-in-out infinite;
+}
+.login-art-ring{
+  position:absolute;top:12%;right:12%;
+  width:70px;height:70px;border-radius:50%;
+  border:1px solid rgba(255,109,0,.4);
+  animation:ringExpand 2s ease-out infinite;
+}
+.login-art-ring:nth-child(2){animation-delay:.7s;}
+.login-art-bigtext{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  font-family:var(--ff-d);font-size:160px;color:rgba(255,255,255,.03);
+  white-space:nowrap;letter-spacing:8px;pointer-events:none;
+}
+.login-art-logo{
+  font-family:var(--ff-d);font-size:52px;letter-spacing:4px;
+  background:linear-gradient(135deg,#fff,var(--blue));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:.3rem;position:relative;z-index:2;
+}
+.login-art-tagline{
+  font-family:var(--ff-c);font-size:11px;letter-spacing:4px;
+  text-transform:uppercase;color:var(--red);
+  text-shadow:0 0 10px rgba(255,23,68,.5);
+  position:relative;z-index:2;margin-bottom:1.5rem;
+}
+.login-art-desc{
+  font-family:var(--ff-c);font-size:13px;color:rgba(255,255,255,.3);
+  line-height:1.7;max-width:300px;position:relative;z-index:2;
+}
+.login-art-stats{
+  display:flex;gap:1.8rem;margin-top:1.5rem;position:relative;z-index:2;
+}
+.login-art-stat .num{
+  font-family:var(--ff-d);font-size:28px;
+  background:linear-gradient(135deg,var(--red),var(--orange));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.login-art-stat .lbl{
+  font-family:var(--ff-c);font-size:10px;color:rgba(255,255,255,.3);
+  letter-spacing:1px;text-transform:uppercase;margin-top:2px;
+}
+
+/* Right form panel */
+.login-form-panel{
+  padding:3.5rem 3rem;display:flex;flex-direction:column;justify-content:center;
+  background:#080d1a;
+}
+.lf-eyebrow{
+  font-family:var(--ff-c);font-size:10px;font-weight:700;letter-spacing:4px;
+  text-transform:uppercase;color:var(--red);margin-bottom:1rem;
+  display:flex;align-items:center;gap:.5rem;
+}
+.lf-title{font-family:var(--ff-d);font-size:40px;letter-spacing:1px;margin-bottom:.3rem;}
+.lf-sub{font-family:var(--ff-c);font-size:13px;color:rgba(255,255,255,.3);margin-bottom:2rem;line-height:1.6;}
+
+.lf-group{margin-bottom:1.2rem;}
+.lf-label{
+  display:block;font-family:var(--ff-c);font-size:10px;font-weight:700;
+  letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:.5rem;
+}
+.lf-input{
+  width:100%;background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.08);border-radius:2px;
+  padding:.75rem 1rem;color:#fff;
+  font-family:var(--ff-c);font-size:14px;outline:none;
+  transition:.25s;
+}
+.lf-input:focus{border-color:rgba(41,121,255,.5);background:rgba(41,121,255,.05);box-shadow:0 0 15px rgba(41,121,255,.1);}
+.lf-input::placeholder{color:rgba(255,255,255,.18);}
+
+.lf-options{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:1.5rem;
+}
+.lf-remember{
+  display:flex;align-items:center;gap:.5rem;
+  font-family:var(--ff-c);font-size:12px;color:rgba(255,255,255,.35);cursor:pointer;
+}
+.lf-remember input{accent-color:var(--red);}
+.lf-forgot{font-family:var(--ff-c);font-size:12px;color:var(--red);text-decoration:none;}
+.lf-forgot:hover{text-decoration:underline;}
+
+.lf-btn{
+  width:100%;padding:.9rem;
+  background:linear-gradient(135deg,var(--red),#c8102e);
+  color:#fff;border:none;border-radius:2px;
+  font-family:var(--ff-c);font-size:14px;font-weight:700;letter-spacing:2px;
+  text-transform:uppercase;cursor:pointer;
+  transition:.25s;position:relative;overflow:hidden;
+  box-shadow:0 0 25px rgba(255,23,68,.4);
+}
+.lf-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent 40%,rgba(255,255,255,.15));transform:translateX(-100%);transition:.4s;}
+.lf-btn:hover::before{transform:translateX(100%);}
+.lf-btn:hover{box-shadow:0 0 50px rgba(255,23,68,.7);transform:translateY(-2px);}
+.lf-btn:active{transform:translateY(0);}
+.lf-btn.loading{pointer-events:none;opacity:.7;}
+.lf-btn.loading::after{
+  content:'';position:absolute;top:50%;left:50%;
+  width:18px;height:18px;
+  border:2px solid rgba(255,255,255,.3);border-top-color:#fff;
+  border-radius:50%;transform:translate(-50%,-50%);
+  animation:spin .7s linear infinite;
+}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg);}}
+
+.lf-divider{
+  text-align:center;font-family:var(--ff-c);font-size:10px;
+  color:rgba(255,255,255,.2);letter-spacing:2px;margin:1.3rem 0;
+  position:relative;
+}
+.lf-divider::before,.lf-divider::after{
+  content:'';position:absolute;top:50%;width:38%;height:1px;background:rgba(255,255,255,.06);
+}
+.lf-divider::before{left:0;}.lf-divider::after{right:0;}
+
+.lf-demo{
+  background:rgba(41,121,255,.07);border:1px solid rgba(41,121,255,.15);
+  border-radius:2px;padding:.9rem 1rem;
+  font-family:var(--ff-c);font-size:12px;color:rgba(255,255,255,.4);line-height:1.9;
+}
+.lf-demo strong{color:rgba(255,255,255,.75);}
+
+.lf-error{
+  background:rgba(255,23,68,.1);border:1px solid rgba(255,23,68,.25);
+  border-radius:2px;padding:.7rem 1rem;
+  font-family:var(--ff-c);font-size:12px;color:var(--red);
+  margin-bottom:1rem;display:none;
+}
+.lf-error.show{display:block;}
+
+/* Logged-in nav section */
+.nav-user-pill{
+  display:flex;align-items:center;gap:.7rem;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+  border-radius:2px;padding:.35rem .9rem .35rem .4rem;
+  font-family:var(--ff-c);font-size:12px;color:rgba(255,255,255,.6);
+}
+.nav-avatar{
+  width:26px;height:26px;border-radius:50%;
+  background:linear-gradient(135deg,var(--red),var(--blue));
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--ff-c);font-size:11px;font-weight:700;color:#fff;
+}
+.nav-logout-btn{
+  background:transparent;border:1px solid rgba(255,23,68,.3);
+  border-radius:2px;padding:.35rem .8rem;
+  font-family:var(--ff-c);font-size:11px;font-weight:700;
+  letter-spacing:1px;text-transform:uppercase;color:rgba(255,23,68,.7);
+  cursor:pointer;transition:.2s;
+}
+.nav-logout-btn:hover{border-color:var(--red);color:var(--red);box-shadow:0 0 12px rgba(255,23,68,.2);}
+
+@media(max-width:760px){
+  .login-split{grid-template-columns:1fr;}
+  .login-art{display:none;}
+  .login-form-panel{padding:2.5rem 1.8rem;}
+}
+
+/* ══════════════════════════════════════════════
+   HAMBURGER MENU
+══════════════════════════════════════════════ */
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:8px;z-index:10;background:none;border:none;}
+.hamburger span{display:block;width:24px;height:2px;background:#fff;border-radius:2px;transition:.3s;}
+.hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+.hamburger.open span:nth-child(2){opacity:0;}
+.hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+
+.mobile-nav{display:none;position:fixed;top:64px;left:0;right:0;background:rgba(4,6,13,.98);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,23,68,.2);z-index:499;padding:1rem 0;flex-direction:column;}
+.mobile-nav.open{display:flex;}
+.mobile-nav a{padding:.9rem 2rem;font-family:var(--ff-c);font-size:14px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.6);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.04);transition:.2s;}
+.mobile-nav a:hover,.mobile-nav a.active{color:#fff;background:rgba(255,23,68,.08);}
+.mobile-nav-bottom{padding:1rem 2rem;display:flex;align-items:center;gap:1rem;border-top:1px solid rgba(255,255,255,.06);margin-top:.5rem;}
+
+/* Disable custom cursor on touch */
+@media(hover:none){
+  body{cursor:auto;}
+  #cursor,#cursor-ring{display:none;}
+}
+
+/* ══════════════════════════════════════════════
+   MOBILE BREAKPOINTS
+══════════════════════════════════════════════ */
+@media(max-width:1024px){
+  .leaders-grid{grid-template-columns:repeat(2,1fr);}
+  .standings-grid{grid-template-columns:1fr;}
+  .news-grid{grid-template-columns:repeat(2,1fr);}
+  .legends-grid{grid-template-columns:repeat(2,1fr);}
+  .store-grid{grid-template-columns:repeat(3,1fr);}
+  .analysis-layout{grid-template-columns:1fr;}
+  .about-split{grid-template-columns:1fr;gap:2rem;}
+  .about-visual{height:300px;}
+  .team-grid{grid-template-columns:repeat(2,1fr);}
+  .footer-top{grid-template-columns:1fr 1fr;}
+}
+
+@media(max-width:768px){
+  /* Nav */
+  .nav-links{display:none;}
+  .nav-user-pill{display:none;}
+  .nav-logout-btn{display:none;}
+  .hamburger{display:flex;}
+  .nav-inner{padding:0 1rem;}
+  .logo-text{font-size:24px;}
+
+  /* Hero */
+  .hero{min-height:520px;}
+  .hero-title{font-size:clamp(52px,14vw,90px);}
+  .hero-sub{font-size:14px;max-width:100%;}
+  .hero-actions{flex-direction:column;gap:.7rem;}
+  .hero-actions a{text-align:center;}
+  .hero-ball{width:60px;height:60px;top:12%;right:8%;}
+  .ball-trail{width:60px;height:60px;top:12%;right:8%;}
+  .energy-ring{width:60px;height:60px;top:12%;right:8%;}
+  .hero-court{width:600px;}
+
+  /* Section */
+  .section{padding:3rem 1rem;}
+  .section-title{font-size:clamp(30px,8vw,52px);}
+
+  /* Leaders */
+  .leaders-grid{grid-template-columns:repeat(2,1fr);gap:1rem;}
+  .leader-card{padding:1.2rem;}
+  .leader-num{font-size:42px;}
+
+  /* Standings */
+  .standings-grid{grid-template-columns:1fr;}
+  .conf-cols,.standing-row{grid-template-columns:2rem 1fr 2.5rem 2.5rem 3.5rem;padding:.6rem 1rem;}
+
+  /* News */
+  .news-grid{grid-template-columns:1fr;gap:1rem;}
+  .news-img{height:180px;}
+
+  /* Games */
+  .games-hero{padding:2rem 1rem;}
+  .games-list{padding:0 1rem 2rem;}
+  .game-body{padding:.8rem 1rem;gap:.5rem;}
+  .team-logo-big{width:44px;height:44px;font-size:12px;}
+  .team-info .tname{font-size:18px;}
+  .gscore{font-size:32px;}
+  .date-nav{padding:.8rem 1rem;}
+
+  /* Analysis */
+  .analysis-layout{padding:1.5rem 1rem;grid-template-columns:1fr;}
+  .player-compare{grid-template-columns:1fr;}
+
+  /* History timeline */
+  .timeline::before{left:20px;}
+  .timeline-item{grid-template-columns:1fr;padding-left:50px;}
+  .tl-content:nth-child(odd),.tl-content:nth-child(even){grid-column:1;}
+  .tl-dot{position:absolute;left:12px;margin:0;}
+  .timeline-item{position:relative;margin-bottom:2rem;}
+
+  /* Legends */
+  .legends-grid{grid-template-columns:repeat(2,1fr);gap:1rem;padding:1rem;}
+  .legend-header{padding:1.5rem 1rem .8rem;}
+  .legend-name{font-size:17px;}
+
+  /* About */
+  .about-split{padding:2rem 1rem;flex-direction:column;}
+  .about-visual{height:200px;}
+  .about-bg-text{font-size:80px;}
+  .about-stats{grid-template-columns:repeat(3,1fr);gap:.5rem;}
+
+  /* Store */
+  .store-grid{grid-template-columns:repeat(2,1fr);gap:.8rem;padding:1rem 1rem 2rem;}
+  .store-controls{padding:1rem;gap:.5rem;flex-wrap:wrap;}
+  .filter-btn{padding:.4rem .8rem;font-size:11px;}
+  .store-hero{padding:2.5rem 1rem;}
+
+  /* Footer */
+  .footer-top{grid-template-columns:1fr;gap:1.5rem;}
+  .footer-bottom{flex-direction:column;gap:1rem;text-align:center;}
+
+  /* Scoreboard */
+  .scoreboard-inner{padding:0 1rem;gap:1rem;}
+
+  /* Login */
+  .login-split{grid-template-columns:1fr;margin:12px;}
+  .login-art{display:none;}
+  .login-form-panel{padding:2rem 1.5rem;}
+
+  /* Page padding */
+  .page{padding-top:64px;}
+}
+
+@media(max-width:480px){
+  .leaders-grid{grid-template-columns:1fr 1fr;gap:.7rem;}
+  .leader-card{padding:1rem;}
+  .leader-num{font-size:36px;}
+  .store-grid{grid-template-columns:repeat(2,1fr);gap:.6rem;}
+  .legends-grid{grid-template-columns:1fr 1fr;gap:.8rem;}
+  .news-grid{grid-template-columns:1fr;}
+  .hero-title{font-size:clamp(44px,13vw,70px);}
+  .about-stats{grid-template-columns:repeat(3,1fr);}
+  .games-hero::before{font-size:80px;}
+  .analysis-layout{padding:1rem .7rem;}
+  .section{padding:2rem .8rem;}
+}
+
+</style>
+</head>
+<body>
+
+<!-- LOGIN OVERLAY -->
+<div id="login-overlay">
+  <div class="login-split">
+    <div class="login-art">
+      <div class="login-art-mesh"></div>
+      <div class="login-art-grid"></div>
+      <div class="login-art-ball"></div>
+      <div class="login-art-ring"></div>
+      <div class="login-art-ring"></div>
+      <div class="login-art-bigtext">NBA</div>
+      <div class="login-art-logo">NBA</div>
+      <div class="login-art-tagline">Where Amazing Happens</div>
+      <div class="login-art-desc">Access live scores, stats, standings, player comparisons, history, and the official store — all in one place.</div>
+      <div class="login-art-stats">
+        <div class="login-art-stat"><div class="num">30</div><div class="lbl">Teams</div></div>
+        <div class="login-art-stat"><div class="num">82</div><div class="lbl">Games</div></div>
+        <div class="login-art-stat"><div class="num">450+</div><div class="lbl">Players</div></div>
+      </div>
+    </div>
+    <div class="login-form-panel">
+      <p class="lf-eyebrow"><span style="width:20px;height:1.5px;background:var(--red);display:inline-block;"></span>&nbsp;NBA Official</p>
+      <h2 class="lf-title">SIGN IN</h2>
+      <p class="lf-sub">Access your NBA account to follow games,<br>players and your favourite teams.</p>
+      <div class="lf-error" id="lf-error">Invalid email or password. Try the demo credentials below.</div>
+      <div class="lf-group">
+        <label class="lf-label" for="lf-email">Email Address</label>
+        <input class="lf-input" type="email" id="lf-email" placeholder="you@example.com"/>
+      </div>
+      <div class="lf-group">
+        <label class="lf-label" for="lf-pass">Password</label>
+        <input class="lf-input" type="password" id="lf-pass" placeholder="••••••••"/>
+      </div>
+      <div class="lf-options">
+        <label class="lf-remember"><input type="checkbox"> Remember me</label>
+        <a href="#" class="lf-forgot">Forgot password?</a>
+      </div>
+      <button class="lf-btn" id="lf-btn" onclick="doLogin()">Sign In to NBA.com</button>
+      <div class="lf-divider">DEMO CREDENTIALS</div>
+      <div class="lf-demo">
+        📧 <strong>fan@nba.com</strong> &nbsp;|&nbsp; 🔑 <strong>nba2024</strong><br>
+        📧 <strong>guest@nba.com</strong> &nbsp;|&nbsp; 🔑 <strong>basketball</strong>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- CANVAS PARTICLES -->
+<canvas id="particleCanvas"></canvas>
+
+<!-- LOADER -->
+<div class="page-loader" id="loader">
+  <div class="loader-logo">NBA</div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="nav-logo" onclick="showPage('home');return false;">
+      <div class="logo-glow"></div>
+      <svg class="logo-svg" viewBox="0 0 42 50" fill="none">
+        <ellipse cx="21" cy="25" rx="19" ry="23" fill="#1d428a"/>
+        <path d="M21 2C10.5 2 2 10.5 2 21s8.5 19 19 19" stroke="#ff1744" stroke-width="2.5"/>
+        <path d="M21 40C31.5 40 40 31.5 40 21S31.5 2 21 2" stroke="#ff1744" stroke-width="2.5"/>
+        <line x1="21" y1="2" x2="21" y2="48" stroke="white" stroke-width="1.5"/>
+        <ellipse cx="21" cy="25" rx="8" ry="23" stroke="white" stroke-width="1.5" fill="none"/>
+      </svg>
+      <span class="logo-text">NBA</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#" class="active" id="nav-home" onclick="showPage('home');setActive(this);closeMobileNav();return false;">Home</a></li>
+      <li><a href="#" id="nav-games" onclick="showPage('games');setActive(this);closeMobileNav();return false;">Games</a></li>
+      <li><a href="#" id="nav-analysis" onclick="showPage('analysis');setActive(this);closeMobileNav();return false;">Analysis</a></li>
+      <li><a href="#" id="nav-history" onclick="showPage('history');setActive(this);closeMobileNav();return false;">History</a></li>
+      <li><a href="#" id="nav-about" onclick="showPage('about');setActive(this);closeMobileNav();return false;">About</a></li>
+      <li><a href="#" id="nav-store" onclick="showPage('store');setActive(this);closeMobileNav();return false;">Store</a></li>
+    </ul>
+    <div style="display:flex;align-items:center;gap:1rem;">
+      <div class="cart-badge" onclick="showPage('store');setActive(document.getElementById('nav-store'))">🛒<span class="cart-count" id="cartCount">0</span></div>
+      <div class="nav-user-pill" id="nav-user-pill">
+        <div class="nav-avatar" id="nav-avatar">?</div>
+        <span id="nav-username">Fan</span>
+      </div>
+      <button class="nav-logout-btn" onclick="doLogout()">Log Out</button>
+      <button class="hamburger" id="hamburger" onclick="toggleMobileNav()" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+<!-- MOBILE NAV -->
+<div class="mobile-nav" id="mobile-nav">
+  <a href="#" class="active" id="mnav-home" onclick="showPage('home');setMobileActive(this);closeMobileNav();return false;">🏠 Home</a>
+  <a href="#" id="mnav-games" onclick="showPage('games');setMobileActive(this);closeMobileNav();return false;">🏀 Games</a>
+  <a href="#" id="mnav-analysis" onclick="showPage('analysis');setMobileActive(this);closeMobileNav();return false;">📊 Analysis</a>
+  <a href="#" id="mnav-history" onclick="showPage('history');setMobileActive(this);closeMobileNav();return false;">🏆 History</a>
+  <a href="#" id="mnav-about" onclick="showPage('about');setMobileActive(this);closeMobileNav();return false;">ℹ️ About</a>
+  <a href="#" id="mnav-store" onclick="showPage('store');setMobileActive(this);closeMobileNav();return false;">🛍️ Store</a>
+  <div class="mobile-nav-bottom">
+    <div class="nav-avatar" id="mnav-avatar">?</div>
+    <span style="font-family:var(--ff-c);font-size:13px;color:rgba(255,255,255,.5);" id="mnav-username">Fan</span>
+    <button class="nav-logout-btn" style="margin-left:auto;" onclick="doLogout();closeMobileNav();">Log Out</button>
+  </div>
+</div>
+
+<!-- ═══ HOME ═══ -->
+<div class="page active" id="page-home">
+  <div class="scoreboard-bar">
+    <div class="scoreboard-inner">
+      <span class="sb-label">● Live</span>
+      <div class="sb-game"><span class="sb-team">BOS</span>&nbsp;<span class="sb-score">112</span>&nbsp;<span class="sb-status">Q4 3:22</span>&nbsp;<span class="sb-score">98</span>&nbsp;<span class="sb-team">MIA</span></div>
+      <div class="sb-game"><span class="sb-team">LAL</span>&nbsp;<span class="sb-score">89</span>&nbsp;<span class="sb-status">Q3 8:45</span>&nbsp;<span class="sb-score">94</span>&nbsp;<span class="sb-team">DEN</span></div>
+      <div class="sb-game"><span class="sb-team">GSW</span>&nbsp;<span class="sb-score">Final 118–105</span>&nbsp;<span class="sb-team">PHX</span></div>
+      <div class="sb-game"><span class="sb-team">MIL vs CHI</span>&nbsp;<span style="font-family:var(--ff-c);font-size:12px;color:rgba(255,255,255,.4);">7:30 PM</span></div>
+      <div class="sb-game"><span class="sb-team">NYK vs BKN</span>&nbsp;<span style="font-family:var(--ff-c);font-size:12px;color:rgba(255,255,255,.4);">8:00 PM</span></div>
+      <div class="sb-game"><span class="sb-team">OKC vs MIN</span>&nbsp;<span style="font-family:var(--ff-c);font-size:12px;color:rgba(255,255,255,.4);">9:00 PM</span></div>
+    </div>
+  </div>
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-mesh"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-scanlines"></div>
+    <div class="hero-court"></div>
+    <div class="energy-ring" style="top:18%;right:18%;position:absolute;"></div>
+    <div class="energy-ring" style="top:18%;right:18%;position:absolute;animation-delay:.7s;"></div>
+    <div class="ball-trail"></div>
+    <div class="hero-ball"></div>
+    <div class="hero-content">
+      <div class="hero-eyebrow"><span class="eyebrow-dot"></span><span class="eyebrow-text">2024–25 NBA Season</span></div>
+      <div class="hero-title">
+        <span class="t1">WHERE</span>
+        <span class="t2">LEGENDS</span>
+        <span class="t3">ARE MADE</span>
+      </div>
+      <div class="hero-sub">The world's premier basketball league. 30 teams, 82 games, one championship dream.</div>
+      <div class="hero-actions">
+        <a href="#" class="btn-fire" onclick="showPage('games');setActive(document.getElementById('nav-games'));return false;">Today's Games</a>
+        <a href="#" class="btn-electric" onclick="showPage('analysis');setActive(document.getElementById('nav-analysis'));return false;">Stats & Analysis</a>
+      </div>
+    </div>
+  </div>
+  <!-- Leaders -->
+  <div style="background:linear-gradient(to bottom,var(--dark),var(--dark2));padding:3rem 0;">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-eyebrow"><span class="ey-line"></span><span class="ey-text">League Leaders</span></div>
+        <div class="section-title">2024–25 <span class="hi">STATS</span></div>
+        <div class="section-divider"></div>
+      </div>
+      <div class="leaders-grid" id="leaders-grid-dyn"></div>
+    </div>
+  </div>
+  <!-- Standings -->
+  <div style="background:var(--dark2);padding:3rem 0;border-top:1px solid rgba(255,255,255,.04);">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-eyebrow"><span class="ey-line"></span><span class="ey-text">NBA Standings</span></div>
+        <div class="section-title">CONFERENCE <span class="hi">STANDINGS</span></div>
+        <div class="section-divider"></div>
+      </div>
+      <div class="standings-grid">
+        <div class="conference-block">
+          <div class="conf-header"><span class="conf-name">Eastern Conference</span></div>
+          <div class="conf-cols"><span>#</span><span>Team</span><span>W</span><span>L</span><span>PCT</span></div>
+          <div id="east-standings"></div>
+        </div>
+        <div class="conference-block">
+          <div class="conf-header"><span class="conf-name">Western Conference</span></div>
+          <div class="conf-cols"><span>#</span><span>Team</span><span>W</span><span>L</span><span>PCT</span></div>
+          <div id="west-standings"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- News -->
+  <div style="background:linear-gradient(135deg,var(--dark),var(--dark2),var(--dark));padding:3rem 0;">
+    <div class="section">
+      <div class="section-header">
+        <div class="section-eyebrow"><span class="ey-line"></span><span class="ey-text">Latest News</span></div>
+        <div class="section-title">AROUND <span class="hi">THE LEAGUE</span></div>
+        <div class="section-divider"></div>
+      </div>
+      <div class="news-grid" id="news-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ GAMES ═══ -->
+<div class="page" id="page-games">
+  <div class="games-hero">
+    <div class="games-hero-title">SCOREBOARD</div>
+    <div class="games-hero-sub">2024–25 NBA Season · Live Scores & Schedules</div>
+  </div>
+  <div class="date-nav" id="date-nav"></div>
+  <div class="games-list" id="games-list"></div>
+</div>
+
+<!-- ═══ ANALYSIS ═══ -->
+<div class="page" id="page-analysis">
+  <div style="background:linear-gradient(135deg,var(--dark),var(--dark2));padding:4rem 2rem;text-align:center;position:relative;overflow:hidden;">
+    <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(41,121,255,.1),transparent 60%);"></div>
+    <div class="section-eyebrow" style="justify-content:center;"><span class="ey-line"></span><span class="ey-text">2024–25 Season</span><span class="ey-line" style="transform:rotate(180deg);"></span></div>
+    <h1 style="font-family:var(--ff-d);font-size:clamp(44px,6vw,82px);background:linear-gradient(135deg,#fff,var(--blue),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;position:relative;">STATS & ANALYSIS</h1>
+  </div>
+  <div class="analysis-layout">
+    <div class="analysis-main">
+      <div class="stat-chart-card">
+        <div class="chart-title">Top Team Scoring Averages (PPG)<div class="chart-legend"><div class="legend-item"><div class="legend-dot" style="background:var(--blue);"></div>Eastern</div><div class="legend-item"><div class="legend-dot" style="background:var(--red);"></div>Western</div></div></div>
+        <div class="bar-chart" id="scoring-chart"></div>
+        <div style="display:flex;gap:.5rem;margin-top:.5rem;" id="scoring-labels"></div>
+      </div>
+      <div class="stat-chart-card">
+        <div class="chart-title">Player Comparison</div>
+        <div style="display:flex;gap:1rem;margin-bottom:1rem;flex-wrap:wrap;">
+          <select id="p1sel" style="background:var(--surface2);border:1px solid rgba(255,255,255,.1);color:#fff;padding:.45rem .8rem;border-radius:2px;font-family:var(--ff-c);font-size:13px;outline:none;" onchange="renderCompare()"></select>
+          <select id="p2sel" style="background:var(--surface2);border:1px solid rgba(255,255,255,.1);color:#fff;padding:.45rem .8rem;border-radius:2px;font-family:var(--ff-c);font-size:13px;outline:none;" onchange="renderCompare()"></select>
+        </div>
+        <div class="player-compare" id="player-compare"></div>
+      </div>
+      <div class="stat-chart-card">
+        <div class="chart-title">League-Wide Trends</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;">
+          <div style="text-align:center;padding:1.5rem;background:rgba(255,23,68,.05);border:1px solid rgba(255,23,68,.1);border-radius:4px;"><div style="font-family:var(--ff-d);font-size:44px;background:linear-gradient(135deg,var(--red),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">112.4</div><div style="font-family:var(--ff-c);font-size:11px;color:rgba(255,255,255,.35);margin-top:.4rem;letter-spacing:1px;text-transform:uppercase;">Avg Points / Game</div></div>
+          <div style="text-align:center;padding:1.5rem;background:rgba(41,121,255,.05);border:1px solid rgba(41,121,255,.1);border-radius:4px;"><div style="font-family:var(--ff-d);font-size:44px;background:linear-gradient(135deg,var(--blue),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">36.8%</div><div style="font-family:var(--ff-c);font-size:11px;color:rgba(255,255,255,.35);margin-top:.4rem;letter-spacing:1px;text-transform:uppercase;">3-Point Attempt Rate</div></div>
+          <div style="text-align:center;padding:1.5rem;background:rgba(255,214,0,.05);border:1px solid rgba(255,214,0,.1);border-radius:4px;"><div style="font-family:var(--ff-d);font-size:44px;background:linear-gradient(135deg,var(--gold),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">101.8</div><div style="font-family:var(--ff-c);font-size:11px;color:rgba(255,255,255,.35);margin-top:.4rem;letter-spacing:1px;text-transform:uppercase;">Avg Offensive Rating</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="analysis-sidebar">
+      <div class="sidebar-card"><div class="sidebar-title">Scoring Leaders</div><div id="scoring-leaders"></div></div>
+      <div class="sidebar-card"><div class="sidebar-title">Hot Streaks 🔥</div><div id="hot-streaks"></div></div>
+      <div class="sidebar-card"><div class="sidebar-title">Big Games Ahead</div><div id="upcoming-big"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ HISTORY ═══ -->
+<div class="page" id="page-history">
+  <div class="history-hero">
+    <div class="history-mesh"></div>
+    <div style="position:relative;z-index:2;text-align:center;">
+      <div class="section-eyebrow" style="justify-content:center;margin-bottom:1rem;"><span class="ey-line"></span><span class="ey-text">Since 1946</span><span class="ey-line" style="transform:rotate(180deg);"></span></div>
+      <div class="history-title">NBA HISTORY</div>
+      <p style="font-family:var(--ff-c);font-size:15px;color:rgba(255,255,255,.35);margin-top:.6rem;letter-spacing:3px;">78 Years of Basketball Excellence</p>
+    </div>
+  </div>
+  <div style="background:var(--dark);padding:4rem 0;">
+    <div style="max-width:800px;margin:0 auto;padding:0 2rem 2rem;text-align:center;">
+      <div class="section-eyebrow" style="justify-content:center;"><span class="ey-line"></span><span class="ey-text">The Journey</span><span class="ey-line" style="transform:rotate(180deg);"></span></div>
+      <h2 style="font-family:var(--ff-d);font-size:56px;background:linear-gradient(135deg,#fff,var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">TIMELINE</h2>
+    </div>
+    <div class="timeline" id="timeline-container"></div>
+  </div>
+  <div style="background:linear-gradient(to bottom,var(--dark),var(--dark2));padding:4rem 0;border-top:1px solid rgba(255,255,255,.04);">
+    <div style="max-width:1400px;margin:0 auto;padding:0 2rem 2rem;text-align:center;">
+      <div class="section-eyebrow" style="justify-content:center;"><span class="ey-line"></span><span class="ey-text">All-Time Greats</span><span class="ey-line" style="transform:rotate(180deg);"></span></div>
+      <h2 style="font-family:var(--ff-d);font-size:clamp(38px,5vw,68px);background:linear-gradient(135deg,var(--gold),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">NBA LEGENDS</h2>
+      <div class="section-divider" style="margin:.8rem auto 0;"></div>
+    </div>
+    <div class="legends-grid" id="legends-grid"></div>
+  </div>
+</div>
+
+<!-- ═══ ABOUT ═══ -->
+<div class="page" id="page-about">
+  <div class="about-split">
+    <div class="about-text">
+      <div class="section-eyebrow"><span class="ey-line"></span><span class="ey-text">About the NBA</span></div>
+      <h1>THE PREMIER<br><span class="red">BASKETBALL</span><br>LEAGUE</h1>
+      <p>The National Basketball Association (NBA) is a professional basketball league in North America, composed of 30 teams. It is one of the four major professional sports leagues in the United States and Canada.</p>
+      <p>Founded in 1946 as the Basketball Association of America (BAA), it adopted the NBA name in 1949 after merging with the rival National Basketball League. Today, it stands as the world's premier men's professional basketball organization.</p>
+      <div class="about-stats">
+        <div class="about-stat"><div class="num">30</div><div class="lbl">Teams</div></div>
+        <div class="about-stat"><div class="num">78</div><div class="lbl">Years</div></div>
+        <div class="about-stat"><div class="num">450+</div><div class="lbl">Players</div></div>
+      </div>
+    </div>
+    <div class="about-visual">
+      <div class="about-visual-bg"></div>
+      <div class="about-visual-glow"></div>
+      <div class="about-visual-rings">
+        <div class="about-ring" style="width:200px;height:200px;border-color:rgba(255,23,68,.2);animation-delay:0s;"></div>
+        <div class="about-ring" style="width:320px;height:320px;border-color:rgba(41,121,255,.15);animation-delay:1s;"></div>
+        <div class="about-ring" style="width:440px;height:440px;border-color:rgba(0,229,255,.08);animation-delay:2s;"></div>
+      </div>
+      <div class="about-bg-text">NBA</div>
+    </div>
+  </div>
+  <div class="mission-block">
+    <h2>OUR MISSION</h2>
+    <p>To inspire and connect people everywhere through the power of basketball. We grow the game globally while serving our communities and creating unforgettable experiences for fans around the world.</p>
+  </div>
+  <div style="max-width:1400px;margin:0 auto;padding:4rem 2rem 1rem;text-align:center;">
+    <div class="section-eyebrow" style="justify-content:center;"><span class="ey-line"></span><span class="ey-text">Leadership</span><span class="ey-line" style="transform:rotate(180deg);"></span></div>
+    <h2 style="font-family:var(--ff-d);font-size:52px;background:linear-gradient(135deg,#fff,var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">EXECUTIVE TEAM</h2>
+  </div>
+  <div class="team-grid">
+    <div class="team-member"><div class="member-avatar" style="background:linear-gradient(135deg,var(--blue),var(--cyan));">AS</div><div class="member-name">Adam Silver</div><div class="member-role">Commissioner</div></div>
+    <div class="team-member"><div class="member-avatar" style="background:linear-gradient(135deg,var(--red),var(--orange));">MT</div><div class="member-name">Mark Tatum</div><div class="member-role">Deputy Commissioner</div></div>
+    <div class="team-member"><div class="member-avatar" style="background:linear-gradient(135deg,var(--purple),var(--blue));">KB</div><div class="member-name">Kathy Behrens</div><div class="member-role">President, Social Responsibility</div></div>
+    <div class="team-member"><div class="member-avatar" style="background:linear-gradient(135deg,var(--gold),var(--orange));color:#000;">DG</div><div class="member-name">Dan Greenberg</div><div class="member-role">President, Media</div></div>
+  </div>
+  <div style="background:linear-gradient(135deg,var(--dark2),var(--dark));padding:3.5rem 2rem;text-align:center;border-top:1px solid rgba(255,255,255,.04);">
+    <div class="section-eyebrow" style="justify-content:center;margin-bottom:.6rem;"><span class="ey-line"></span><span class="ey-text">Global Reach</span><span class="ey-line" style="transform:rotate(180deg);"></span></div>
+    <h2 style="font-family:var(--ff-d);font-size:52px;background:linear-gradient(135deg,#fff,var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:2rem;">GLOBAL PRESENCE</h2>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:1.5rem;max-width:900px;margin:0 auto;">
+      <div><div style="font-family:var(--ff-d);font-size:34px;background:linear-gradient(135deg,var(--red),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">215+</div><div style="font-family:var(--ff-c);font-size:11px;color:rgba(255,255,255,.35);margin-top:.3rem;text-transform:uppercase;letter-spacing:1px;">Countries</div></div>
+      <div><div style="font-family:var(--ff-d);font-size:34px;background:linear-gradient(135deg,var(--blue),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">47</div><div style="font-family:var(--ff-c);font-size:11px;color:rgba(255,255,255,.35);margin-top:.3rem;text-transform:uppercase;letter-spacing:1px;">Languages</div></div>
+      <div><div style="font-family:var(--ff-d);font-size:34px;background:linear-gradient(135deg,var(--gold),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">2.5B</div><div style="font-family:var(--ff-c);font-size:11px;color:rgba(255,255,255,.35);margin-top:.3rem;text-transform:uppercase;letter-spacing:1px;">Social Followers</div></div>
+      <div><div style="font-family:var(--ff-d);font-size:34px;background:linear-gradient(135deg,var(--green),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">$10B+</div><div style="font-family:var(--ff-c);font-size:11px;color:rgba(255,255,255,.35);margin-top:.3rem;text-transform:uppercase;letter-spacing:1px;">Revenue / Year</div></div>
+      <div><div style="font-family:var(--ff-d);font-size:34px;background:linear-gradient(135deg,var(--purple),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">130+</div><div style="font-family:var(--ff-c);font-size:11px;color:rgba(255,255,255,.35);margin-top:.3rem;text-transform:uppercase;letter-spacing:1px;">Int'l Players</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ STORE ═══ -->
+<div class="page" id="page-store">
+  <div class="store-hero">
+    <div class="store-hero-bg"></div>
+    <div class="store-hero-mesh"></div>
+    <h1>NBA STORE</h1>
+    <p>Official Jerseys, Apparel & Merchandise</p>
+  </div>
+  <div class="store-controls">
+    <input class="store-search" placeholder="Search products, teams, players..." id="store-search" oninput="filterStore()">
+    <button class="filter-btn active" onclick="filterByCategory('all',this)">All</button>
+    <button class="filter-btn" onclick="filterByCategory('jersey',this)">Jerseys</button>
+    <button class="filter-btn" onclick="filterByCategory('tshirt',this)">T-Shirts</button>
+    <button class="filter-btn" onclick="filterByCategory('hat',this)">Hats</button>
+    <button class="filter-btn" onclick="filterByCategory('shorts',this)">Shorts</button>
+    <button class="filter-btn" onclick="filterByCategory('accessories',this)">Accessories</button>
+    <button class="filter-btn" onclick="filterByCategory('collectibles',this)">Collectibles</button>
+  </div>
+  <div class="store-grid" id="store-grid"></div>
+  <div class="store-pagination" id="store-pagination"></div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div>
+        <div class="footer-logo">NBA</div>
+        <div class="footer-tagline">Where Amazing Happens</div>
+        <p style="font-family:var(--ff-c);font-size:13px;color:rgba(255,255,255,.25);margin-top:.8rem;max-width:280px;line-height:1.7;">The official website of the National Basketball Association. Watch, follow, and engage with the best basketball in the world.</p>
+      </div>
+      <div class="footer-col"><h4>League</h4><a href="#">News</a><a href="#">Standings</a><a href="#">Schedule</a><a href="#">Stats</a><a href="#">Teams</a></div>
+      <div class="footer-col"><h4>Watch</h4><a href="#">NBA TV</a><a href="#">League Pass</a><a href="#">Highlights</a><a href="#">Playoffs</a></div>
+      <div class="footer-col"><h4>More</h4><a href="#">NBA Store</a><a href="#">G League</a><a href="#">2K League</a><a href="#">NBA Cares</a></div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 NBA Media Ventures, LLC. All rights reserved.</p>
+      <div class="social-links">
+        <div class="social-btn">𝕏</div><div class="social-btn">f</div><div class="social-btn">▶</div><div class="social-btn">📸</div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ── CURSOR ──
+const cur=document.getElementById('cursor'),ring=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+function animRing(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animRing);}
+animRing();
+document.querySelectorAll('a,button,.store-item,.news-card,.game-card,.leader-card,.legend-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.width='20px';cur.style.height='20px';ring.style.width='50px';ring.style.height='50px';ring.style.opacity='.4';});
+  el.addEventListener('mouseleave',()=>{cur.style.width='12px';cur.style.height='12px';ring.style.width='36px';ring.style.height='36px';ring.style.opacity='.7';});
+});
+
+// ── PARTICLES ──
+const canvas=document.getElementById('particleCanvas');
+const ctx=canvas.getContext('2d');
+let W,H,particles=[];
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
+resize();window.addEventListener('resize',resize);
+const COLORS=['rgba(255,23,68,.6)','rgba(41,121,255,.6)','rgba(0,229,255,.5)','rgba(255,214,0,.4)','rgba(213,0,249,.4)'];
+for(let i=0;i<80;i++)particles.push({x:Math.random()*2000,y:Math.random()*900,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*2+.5,c:COLORS[Math.floor(Math.random()*COLORS.length)],o:Math.random()*.6+.2});
+function drawParticles(){
+  ctx.clearRect(0,0,W,H);
+  particles.forEach(p=>{
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0)p.x=W;if(p.x>W)p.x=0;
+    if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=p.c;ctx.globalAlpha=p.o;ctx.fill();
+  });
+  ctx.globalAlpha=1;
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+// ── DATA ──
+const eastTeams=[{rank:1,name:'Boston Celtics',abbr:'BOS',color:'#00d563',w:52,l:18},{rank:2,name:'New York Knicks',abbr:'NYK',color:'#ff8c42',w:47,l:23},{rank:3,name:'Milwaukee Bucks',abbr:'MIL',color:'#00c853',w:42,l:28},{rank:4,name:'Cleveland Cavs',abbr:'CLE',color:'#ff4081',w:41,l:29},{rank:5,name:'Orlando Magic',abbr:'ORL',color:'#40c4ff',w:39,l:31},{rank:6,name:'Indiana Pacers',abbr:'IND',color:'#ffd740',w:38,l:32},{rank:7,name:'Philadelphia 76ers',abbr:'PHI',color:'#2979ff',w:37,l:33},{rank:8,name:'Miami Heat',abbr:'MIA',color:'#ff1744',w:36,l:34},{rank:9,name:'Chicago Bulls',abbr:'CHI',color:'#ff1744',w:28,l:42},{rank:10,name:'Atlanta Hawks',abbr:'ATL',color:'#ff6d00',w:25,l:45}];
+const westTeams=[{rank:1,name:'Oklahoma City Thunder',abbr:'OKC',color:'#40c4ff',w:54,l:16},{rank:2,name:'Minnesota Timberwolves',abbr:'MIN',color:'#00e676',w:48,l:22},{rank:3,name:'Denver Nuggets',abbr:'DEN',color:'#ffd740',w:46,l:24},{rank:4,name:'Dallas Mavericks',abbr:'DAL',color:'#40c4ff',w:45,l:25},{rank:5,name:'LA Clippers',abbr:'LAC',color:'#ff1744',w:43,l:27},{rank:6,name:'Los Angeles Lakers',abbr:'LAL',color:'#d500f9',w:40,l:30},{rank:7,name:'Golden State Warriors',abbr:'GSW',color:'#ffd740',w:38,l:32},{rank:8,name:'Phoenix Suns',abbr:'PHX',color:'#ff6d00',w:36,l:34},{rank:9,name:'New Orleans Pelicans',abbr:'NOP',color:'#00e5ff',w:31,l:39},{rank:10,name:'Sacramento Kings',abbr:'SAC',color:'#aa00ff',w:29,l:41}];
+const newsItems=[
+  {tag:'Breaking',img:'https://images.unsplash.com/photo-1504450758481-7338eba7524a?w=600&q=80',color:'rgba(255,23,68,.15)',glow:'rgba(255,23,68,.3)',title:'Celtics Set New Record for Best Start in Franchise History',time:'2 hours ago'},
+  {tag:'Analysis',img:'https://images.unsplash.com/photo-1546519638-68e109498ffc?w=600&q=80',color:'rgba(41,121,255,.15)',glow:'rgba(41,121,255,.3)',title:'Wembanyama Already Changing How Teams Defend the Paint',time:'4 hours ago'},
+  {tag:'Trade',img:'https://images.unsplash.com/photo-1519861531473-9200262188bf?w=600&q=80',color:'rgba(0,229,255,.1)',glow:'rgba(0,229,255,.2)',title:'Lakers Acquire Star Forward in Blockbuster Deadline Deal',time:'6 hours ago'},
+  {tag:'Injury',img:'https://images.unsplash.com/photo-1608245449230-4ac19066d2d0?w=600&q=80',color:'rgba(255,109,0,.12)',glow:'rgba(255,109,0,.25)',title:'Curry Expected Back After All-Star Break, Sources Say',time:'8 hours ago'},
+  {tag:'Video',img:'https://images.unsplash.com/photo-1574623452334-1e0ac2b3ccb4?w=600&q=80',color:'rgba(213,0,249,.1)',glow:'rgba(213,0,249,.2)',title:'Top 10 Plays of the Week: Unbelievable Dunks & Buzzer-Beaters',time:'12 hours ago'},
+  {tag:'Awards',img:'https://images.unsplash.com/photo-1583623025817-d180a2221d0a?w=600&q=80',color:'rgba(255,214,0,.1)',glow:'rgba(255,214,0,.2)',title:'MVP Race Tightens: Jokić vs Dončić vs SGA Down the Stretch',time:'1 day ago'}
+];
+const players=[{name:'Luka Dončić',team:'DAL',ppg:34.7,rpg:9.2,apg:9.8,fg:49.2,fg3:38.1},{name:'Nikola Jokić',team:'DEN',ppg:26.4,rpg:14.6,apg:9.1,fg:58.3,fg3:34.7},{name:'Shai Gilgeous-Alexander',team:'OKC',ppg:31.2,rpg:5.4,apg:6.2,fg:53.1,fg3:37.4},{name:'Jayson Tatum',team:'BOS',ppg:27.8,rpg:8.9,apg:5.1,fg:47.2,fg3:37.8},{name:'Victor Wembanyama',team:'SAS',ppg:24.1,rpg:10.6,apg:3.9,fg:46.8,fg3:32.5},{name:'Anthony Edwards',team:'MIN',ppg:29.3,rpg:5.7,apg:5.3,fg:48.7,fg3:36.2},{name:'Devin Booker',team:'PHX',ppg:26.7,rpg:4.5,apg:7.1,fg:47.9,fg3:36.8},{name:'Tyrese Haliburton',team:'IND',ppg:22.4,rpg:4.2,apg:12.4,fg:47.1,fg3:39.2}];
+const gamesData=[
+  {home:'Boston Celtics',away:'Miami Heat',homeColor:'#007a33',awayColor:'#98002e',homeAbbr:'BOS',awayAbbr:'MIA',homeScore:112,awayScore:98,status:'Q4 3:22',network:'ESPN',live:true},
+  {home:'Denver Nuggets',away:'Los Angeles Lakers',homeColor:'#0e2240',awayColor:'#552583',homeAbbr:'DEN',awayAbbr:'LAL',homeScore:94,awayScore:89,status:'Q3 8:45',network:'TNT',live:true},
+  {home:'Golden State Warriors',away:'Phoenix Suns',homeColor:'#1d428a',awayColor:'#e56020',homeAbbr:'GSW',awayAbbr:'PHX',homeScore:118,awayScore:105,status:'Final',network:'ABC',live:false},
+  {home:'Milwaukee Bucks',away:'Chicago Bulls',homeColor:'#00471b',awayColor:'#ce1141',homeAbbr:'MIL',awayAbbr:'CHI',status:'7:30 PM ET',network:'BALLY',live:false},
+  {home:'New York Knicks',away:'Brooklyn Nets',homeColor:'#f58426',awayColor:'#000',homeAbbr:'NYK',awayAbbr:'BKN',status:'8:00 PM ET',network:'MSG',live:false},
+  {home:'OKC Thunder',away:'Minnesota T-Wolves',homeColor:'#007ac1',awayColor:'#0c2340',homeAbbr:'OKC',awayAbbr:'MIN',status:'9:00 PM ET',network:'TNT',live:false},
+  {home:'Dallas Mavericks',away:'LA Clippers',homeColor:'#00538c',awayColor:'#c8102e',homeAbbr:'DAL',awayAbbr:'LAC',status:'9:30 PM ET',network:'ESPN',live:false},
+];
+const teamScoringData=[{team:'BOS',ppg:120.6,conf:'E'},{team:'DAL',ppg:118.7,conf:'W'},{team:'OKC',ppg:117.3,conf:'W'},{team:'MIN',ppg:115.8,conf:'W'},{team:'IND',ppg:122.1,conf:'E'},{team:'MIL',ppg:113.4,conf:'E'},{team:'DEN',ppg:114.2,conf:'W'},{team:'PHX',ppg:112.9,conf:'W'}];
+const timelineEvents=[{year:'1946',event:'NBA Founded',desc:'The Basketball Association of America (BAA) is founded in New York. Merges with NBL in 1949 to form the NBA.'},{year:'1962',event:'Wilt Scores 100',desc:'Wilt Chamberlain scores 100 points in a single game — a record that still stands more than 60 years later.'},{year:'1979',event:'Magic vs. Bird Era',desc:'Magic Johnson and Larry Bird enter the league, sparking a rivalry that revitalized the NBA and launched it to global fame.'},{year:'1984',event:'Jordan Drafted',desc:'Michael Jordan is selected 3rd overall by the Chicago Bulls. He wins 6 championships and transforms the game forever.'},{year:'1992',event:'Dream Team',desc:'The greatest basketball team ever assembled wins gold at the Barcelona Olympics, captivating the world.'},{year:'2003',event:'LeBron Enters',desc:'LeBron James is drafted #1 overall — "The Chosen One" begins a journey to become one of the game\'s all-time greats.'},{year:'2016',event:'Warriors 73 Wins',desc:'Golden State Warriors break the all-time regular season record with 73 victories, shattering the 1995–96 Bulls\'s mark.'},{year:'2023',event:'Wembanyama Era',desc:'Victor Wembanyama — the most hyped prospect in history — is drafted #1 by San Antonio. A generational era begins.'}];
+const legends=[
+  {name:'Michael Jordan',number:23,jersey:'23',teamColor:'#ce1141',teams:'Chicago Bulls · Washington Wizards',ppg:30.1,rpg:6.2,apg:5.3,rings:6,era:'1984–2003',headerGrad:'linear-gradient(135deg,#1a0000,#3a0010)',accentColor:'var(--red)'},
+  {name:'LeBron James',number:23,jersey:'23',teamColor:'#552583',teams:'CLE · MIA · CLE · LAL',ppg:27.1,rpg:7.5,apg:7.4,rings:4,era:'2003–Present',headerGrad:'linear-gradient(135deg,#0a001a,#200050)',accentColor:'var(--purple)'},
+  {name:'Kareem Abdul-Jabbar',number:33,jersey:'33',teamColor:'#f0e632',teams:'Milwaukee Bucks · LA Lakers',ppg:24.6,rpg:11.2,apg:3.6,rings:6,era:'1969–1989',headerGrad:'linear-gradient(135deg,#1a1200,#3a2a00)',accentColor:'var(--gold)'},
+  {name:'Kobe Bryant',number:24,jersey:'24',teamColor:'#552583',teams:'Los Angeles Lakers',ppg:25.0,rpg:5.2,apg:4.7,rings:5,era:'1996–2016',headerGrad:'linear-gradient(135deg,#0a0020,#200040)',accentColor:'var(--purple)'},
+  {name:'Magic Johnson',number:32,jersey:'32',teamColor:'#f0e632',teams:'Los Angeles Lakers',ppg:19.5,rpg:7.2,apg:11.2,rings:5,era:'1979–1996',headerGrad:'linear-gradient(135deg,#1a1000,#2a2000)',accentColor:'var(--gold)'},
+  {name:'Larry Bird',number:33,jersey:'33',teamColor:'#007a33',teams:'Boston Celtics',ppg:24.3,rpg:10.0,apg:6.3,rings:3,era:'1979–1992',headerGrad:'linear-gradient(135deg,#001a0a,#003015)',accentColor:'var(--green)'},
+  {name:'Wilt Chamberlain',number:13,jersey:'13',teamColor:'#1d428a',teams:'Warriors · 76ers · Lakers',ppg:30.1,rpg:22.9,apg:4.4,rings:2,era:'1959–1973',headerGrad:'linear-gradient(135deg,#001020,#001a40)',accentColor:'var(--blue)'},
+  {name:"Shaquille O'Neal",number:34,jersey:'34',teamColor:'#552583',teams:'ORL · LAL · MIA · PHX',ppg:23.7,rpg:10.9,apg:2.5,rings:4,era:'1992–2011',headerGrad:'linear-gradient(135deg,#1a0000,#300a00)',accentColor:'var(--orange)'}
+];
+
+
+// ── PRODUCT SVG GENERATORS ──
+function jerseyIcon(color, name){
+  const c = color || '#2979ff';
+  const c2 = color ? color.replace('#','') : '2979ff';
+  const initials = name ? name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase() : 'NBA';
+  return `<svg viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg" style="width:90px;height:100px;position:relative;z-index:2;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))">
+    <defs><linearGradient id="jg_${c2}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c}"/><stop offset="100%" stop-color="${c}88"/></linearGradient></defs>
+    <!-- body -->
+    <path d="M15 28 L0 42 L14 48 L14 95 Q14 100 20 100 L80 100 Q86 100 86 95 L86 48 L100 42 L85 28 Q75 18 62 15 L58 22 Q54 30 50 30 Q46 30 42 22 L38 15 Q25 18 15 28Z" fill="url(#jg_${c2})"/>
+    <!-- collar -->
+    <path d="M42 22 Q46 30 50 30 Q54 30 58 22 Q54 18 50 17 Q46 18 42 22Z" fill="rgba(255,255,255,.25)"/>
+    <!-- sleeve lines -->
+    <line x1="14" y1="48" x2="0" y2="42" stroke="rgba(255,255,255,.2)" stroke-width="1"/>
+    <line x1="86" y1="48" x2="100" y2="42" stroke="rgba(255,255,255,.2)" stroke-width="1"/>
+    <!-- number area -->
+    <rect x="32" y="52" width="36" height="28" rx="2" fill="rgba(255,255,255,.1)"/>
+    <text x="50" y="71" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="18" font-weight="900" fill="rgba(255,255,255,.9)">${initials}</text>
+    <!-- shine -->
+    <path d="M20 30 Q30 24 45 20 L42 30 Q30 35 20 42Z" fill="rgba(255,255,255,.12)"/>
+  </svg>`;
+}
+
+function tshirtIcon(color, name){
+  const c = color || '#ff1744';
+  const c2 = (color||'ff1744').replace('#','');
+  const initials = name ? name.split(' ').slice(-1)[0].slice(0,3).toUpperCase() : 'NBA';
+  return `<svg viewBox="0 0 100 90" xmlns="http://www.w3.org/2000/svg" style="width:90px;height:85px;position:relative;z-index:2;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))">
+    <defs><linearGradient id="tg_${c2}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c}"/><stop offset="100%" stop-color="${c}aa"/></linearGradient></defs>
+    <path d="M18 22 L0 36 L13 42 L13 85 Q13 89 18 89 L82 89 Q87 89 87 85 L87 42 L100 36 L82 22 Q70 12 60 10 L56 18 Q53 24 50 24 Q47 24 44 18 L40 10 Q30 12 18 22Z" fill="url(#tg_${c2})"/>
+    <path d="M44 18 Q47 24 50 24 Q53 24 56 18 Q53 14 50 13 Q47 14 44 18Z" fill="rgba(255,255,255,.2)"/>
+    <text x="50" y="58" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="11" font-weight="900" fill="rgba(255,255,255,.85)" letter-spacing="1">${initials}</text>
+    <path d="M22 26 Q32 20 44 16 L41 24 Q30 28 22 36Z" fill="rgba(255,255,255,.1)"/>
+  </svg>`;
+}
+
+function capIcon(color, name){
+  const c = color || '#ffd600';
+  const c2 = (color||'ffd600').replace('#','');
+  const letter = name ? name[0].toUpperCase() : 'N';
+  return `<svg viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg" style="width:90px;height:75px;position:relative;z-index:2;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))">
+    <defs><linearGradient id="cg_${c2}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${c}"/><stop offset="100%" stop-color="${c}bb"/></linearGradient></defs>
+    <!-- brim -->
+    <ellipse cx="46" cy="62" rx="42" ry="10" fill="${c}33"/>
+    <path d="M8 58 Q46 72 84 58 L88 62 Q46 78 4 62Z" fill="${c}"/>
+    <!-- dome -->
+    <path d="M12 55 Q10 30 50 16 Q90 30 88 55 Q70 62 50 63 Q30 62 12 55Z" fill="url(#cg_${c2})"/>
+    <!-- back strap -->
+    <rect x="70" y="50" width="20" height="8" rx="3" fill="${c}88"/>
+    <!-- panel seam -->
+    <path d="M50 17 Q50 38 50 63" stroke="rgba(0,0,0,.15)" stroke-width="1" fill="none"/>
+    <path d="M30 20 Q38 40 38 63" stroke="rgba(0,0,0,.1)" stroke-width="1" fill="none"/>
+    <path d="M70 20 Q62 40 62 63" stroke="rgba(0,0,0,.1)" stroke-width="1" fill="none"/>
+    <!-- letter -->
+    <text x="50" y="45" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="22" font-weight="900" fill="rgba(0,0,0,.5)">${letter}</text>
+    <!-- shine -->
+    <path d="M22 30 Q36 22 50 18 Q50 28 36 38Z" fill="rgba(255,255,255,.18)"/>
+  </svg>`;
+}
+
+function shortsIcon(color, name){
+  const c = color || '#00e676';
+  const c2 = (color||'00e676').replace('#','');
+  const num = name ? name.replace(/\D/g,'').slice(0,2) || '23' : '23';
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="width:85px;height:90px;position:relative;z-index:2;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))">
+    <defs><linearGradient id="sg_${c2}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${c}"/><stop offset="100%" stop-color="${c}99"/></linearGradient></defs>
+    <!-- waistband -->
+    <rect x="8" y="12" width="84" height="14" rx="4" fill="${c}"/>
+    <!-- left leg -->
+    <path d="M8 26 L10 85 Q10 92 20 92 L46 92 L50 26Z" fill="url(#sg_${c2})"/>
+    <!-- right leg -->
+    <path d="M92 26 L90 85 Q90 92 80 92 L54 92 L50 26Z" fill="url(#sg_${c2})"/>
+    <!-- center split -->
+    <path d="M50 26 L46 92 L54 92 Z" fill="rgba(0,0,0,.1)"/>
+    <!-- side stripe left -->
+    <rect x="10" y="30" width="4" height="55" rx="2" fill="rgba(255,255,255,.25)"/>
+    <!-- side stripe right -->
+    <rect x="86" y="30" width="4" height="55" rx="2" fill="rgba(255,255,255,.25)"/>
+    <!-- number -->
+    <text x="50" y="62" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="20" font-weight="900" fill="rgba(255,255,255,.7)">${num}</text>
+    <!-- shine -->
+    <path d="M12 28 L30 28 L28 50 L12 42Z" fill="rgba(255,255,255,.1)"/>
+  </svg>`;
+}
+
+function accessoryIcon(color){
+  const c = color || '#00e5ff';
+  const c2 = (color||'00e5ff').replace('#','');
+  return `<svg viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg" style="width:85px;height:70px;position:relative;z-index:2;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))">
+    <defs><linearGradient id="ag_${c2}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c}"/><stop offset="100%" stop-color="${c}77"/></linearGradient></defs>
+    <!-- bag body -->
+    <rect x="15" y="25" width="70" height="50" rx="6" fill="url(#ag_${c2})"/>
+    <!-- handle -->
+    <path d="M32 25 Q32 10 50 10 Q68 10 68 25" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <!-- zipper -->
+    <line x1="15" y1="40" x2="85" y2="40" stroke="rgba(255,255,255,.3)" stroke-width="2" stroke-dasharray="4 3"/>
+    <!-- pocket -->
+    <rect x="25" y="48" width="30" height="20" rx="3" fill="rgba(0,0,0,.15)"/>
+    <!-- NBA logo hint -->
+    <text x="72" y="65" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="9" fill="rgba(255,255,255,.6)">NBA</text>
+    <path d="M18 28 Q28 26 35 30 L32 42 Q22 38 18 32Z" fill="rgba(255,255,255,.12)"/>
+  </svg>`;
+}
+
+function collectibleIcon(color){
+  const c = color || '#ffd600';
+  const c2 = (color||'ffd600').replace('#','');
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="width:85px;height:90px;position:relative;z-index:2;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))">
+    <defs><linearGradient id="colg_${c2}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${c}"/><stop offset="100%" stop-color="${c}88"/></linearGradient></defs>
+    <!-- trophy cup -->
+    <path d="M30 20 L70 20 L65 55 Q63 65 50 68 Q37 65 35 55Z" fill="url(#colg_${c2})"/>
+    <!-- handles -->
+    <path d="M30 25 Q15 25 15 38 Q15 50 30 50" stroke="${c}" stroke-width="4" fill="none"/>
+    <path d="M70 25 Q85 25 85 38 Q85 50 70 50" stroke="${c}" stroke-width="4" fill="none"/>
+    <!-- stem -->
+    <rect x="44" y="68" width="12" height="14" fill="${c}"/>
+    <!-- base -->
+    <rect x="30" y="82" width="40" height="8" rx="3" fill="${c}"/>
+    <!-- stars -->
+    <text x="50" y="46" text-anchor="middle" font-size="16" fill="rgba(255,255,255,.7)">★</text>
+    <text x="40" y="42" text-anchor="middle" font-size="10" fill="rgba(255,255,255,.5)">★</text>
+    <text x="60" y="42" text-anchor="middle" font-size="10" fill="rgba(255,255,255,.5)">★</text>
+    <!-- shine -->
+    <path d="M33 23 Q42 20 52 20 L50 34 Q40 32 33 28Z" fill="rgba(255,255,255,.2)"/>
+  </svg>`;
+}
+
+function getProductIcon(cat, color, name){
+  switch(cat){
+    case 'jersey': return jerseyIcon(color, name);
+    case 'tshirt': return tshirtIcon(color, name);
+    case 'hat': return capIcon(color, name);
+    case 'shorts': return shortsIcon(color, name);
+    case 'accessories': return accessoryIcon(color);
+    case 'collectibles': return collectibleIcon(color);
+    default: return jerseyIcon(color, name);
+  }
+}
+
+// ── Player headshot via ui-avatars as fallback placeholder
+// Real player photos using picsum with deterministic seeds
+const playerPhotos = {
+  'LeBron James':              'https://i.pravatar.cc/200?u=lebron',
+  'Stephen Curry':             'https://i.pravatar.cc/200?u=curry',
+  'Kevin Durant':              'https://i.pravatar.cc/200?u=durant',
+  'Giannis Antetokounmpo':     'https://i.pravatar.cc/200?u=giannis',
+  'Luka Dončić':               'https://i.pravatar.cc/200?u=luka',
+  'Jayson Tatum':              'https://i.pravatar.cc/200?u=tatum',
+  'Nikola Jokić':              'https://i.pravatar.cc/200?u=jokic',
+  'Shai Gilgeous-Alexander':   'https://i.pravatar.cc/200?u=sga',
+  'Ja Morant':                 'https://i.pravatar.cc/200?u=jamorant',
+  'Zion Williamson':           'https://i.pravatar.cc/200?u=zion',
+  'Anthony Edwards':           'https://i.pravatar.cc/200?u=antedwards',
+  'Devin Booker':              'https://i.pravatar.cc/200?u=booker',
+  'Joel Embiid':               'https://i.pravatar.cc/200?u=embiid',
+  'Damian Lillard':            'https://i.pravatar.cc/200?u=lillard',
+  'Kawhi Leonard':             'https://i.pravatar.cc/200?u=kawhi',
+  'Paul George':               'https://i.pravatar.cc/200?u=paulgeorge',
+  'Jimmy Butler':              'https://i.pravatar.cc/200?u=butler',
+  'Bam Adebayo':               'https://i.pravatar.cc/200?u=bam',
+  'Tyrese Haliburton':         'https://i.pravatar.cc/200?u=haliburton',
+  'Donovan Mitchell':          'https://i.pravatar.cc/200?u=mitchell',
+  'Victor Wembanyama':         'https://i.pravatar.cc/200?u=wemby',
+  'Michael Jordan':            'https://i.pravatar.cc/200?u=jordan23',
+  'Kobe Bryant':               'https://i.pravatar.cc/200?u=kobe24',
+  'Magic Johnson':             'https://i.pravatar.cc/200?u=magic32',
+  'Larry Bird':                'https://i.pravatar.cc/200?u=bird33',
+  'Kareem Abdul-Jabbar':       'https://i.pravatar.cc/200?u=kareem33',
+  "Shaquille O'Neal":          'https://i.pravatar.cc/200?u=shaq34',
+  'Wilt Chamberlain':          'https://i.pravatar.cc/200?u=wilt13',
+};
+
+
+function playerAvatarSVG(initials, color){
+  const c = color || '#2979ff';
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="width:82px;height:82px;">
+    <defs>
+      <linearGradient id="avg_${initials}" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${c}"/>
+        <stop offset="100%" stop-color="${c}55"/>
+      </linearGradient>
+      <clipPath id="avc_${initials}"><circle cx="50" cy="50" r="46"/></clipPath>
+    </defs>
+    <circle cx="50" cy="50" r="46" fill="url(#avg_${initials})" opacity=".15"/>
+    <circle cx="50" cy="50" r="46" fill="none" stroke="${c}" stroke-width="2" opacity=".4"/>
+    <!-- body silhouette -->
+    <ellipse cx="50" cy="36" rx="14" ry="15" fill="${c}" opacity=".8" clip-path="url(#avc_${initials})"/>
+    <path d="M22 90 Q22 62 50 58 Q78 62 78 90" fill="${c}" opacity=".7" clip-path="url(#avc_${initials})"/>
+    <!-- initials overlay -->
+    <text x="50" y="56" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="22" font-weight="900" fill="white" opacity=".9">${initials}</text>
+  </svg>`;
+}
+
+function renderLeaders(){
+  const leaderData=[
+    {cat:'Points Per Game',num:'34.7',unit:'PPG',name:'Luka Dončić',team:'Dallas Mavericks',seed:'LukaDoncic',color:'#2979ff',bg:'#1a2a6e'},
+    {cat:'Rebounds Per Game',num:'14.6',unit:'RPG',name:'Nikola Jokić',team:'Denver Nuggets',seed:'NikolaJokic',color:'#ffd600',bg:'#1a1400'},
+    {cat:'Assists Per Game',num:'12.4',unit:'APG',name:'Tyrese Haliburton',team:'Indiana Pacers',seed:'TyreseHaliburton',color:'#ffd740',bg:'#1a1400'},
+    {cat:'Blocks Per Game',num:'3.8',unit:'BPG',name:'Victor Wembanyama',team:'San Antonio Spurs',seed:'VictorWembanyama',color:'#00e5ff',bg:'#00151a'},
+  ];
+  const el = document.getElementById('leaders-grid-dyn');
+  if(!el) return;
+  el.innerHTML = leaderData.map(l=>`
+    <div class="leader-card" style="overflow:hidden;">
+      <div class="leader-cat">${l.cat}</div>
+      <div style="display:flex;justify-content:center;margin:.6rem 0;position:relative;">
+        <div style="width:90px;height:90px;border-radius:50%;overflow:hidden;border:3px solid ${l.color}55;box-shadow:0 0 20px ${l.color}44;background:${l.bg};">
+          <img src="https://api.dicebear.com/9.x/avataaars/svg?seed=${l.seed}&backgroundColor=transparent&clothingColor=3C4F5C&skinColor=ae5d29&hairColor=2c1b18" 
+               style="width:100%;height:100%;object-fit:cover;" 
+               onerror="this.parentNode.innerHTML='<div style=\'width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,${l.color}44,${l.color}22);display:flex;align-items:center;justify-content:center;font-family:var(--ff-d);font-size:28px;color:${l.color};\'>${l.seed.slice(0,2).toUpperCase()}</div>'">
+        </div>
+      </div>
+      <div class="leader-num" style="color:${l.color};-webkit-text-fill-color:${l.color};">${l.num}</div>
+      <div class="leader-unit">${l.unit}</div>
+      <div class="leader-name">${l.name}</div>
+      <div class="leader-team">${l.team}</div>
+    </div>`).join('');
+}
+
+// ── STORE ──
+const storeCategories=['jersey','jersey','jersey','jersey','jersey','jersey','tshirt','tshirt','tshirt','hat','hat','shorts','accessories','collectibles','collectibles'];
+const storeTeams=['Boston Celtics','Los Angeles Lakers','Chicago Bulls','Golden State Warriors','New York Knicks','Miami Heat','Dallas Mavericks','Denver Nuggets','Oklahoma City Thunder','Brooklyn Nets','Phoenix Suns','Milwaukee Bucks'];
+const storeColors=['#00d563','#d500f9','#ff1744','#ffd740','#ff8c42','#ff1744','#40c4ff','#ffd740','#40c4ff','#aaa','#ff6d00','#00c853'];
+const storeEmojis={jersey:'👕',tshirt:'👕',hat:'🧢',shorts:'🩳',accessories:'🎒',collectibles:'🏆'};
+const playerNames=['LeBron James','Stephen Curry','Kevin Durant','Giannis Antetokounmpo','Luka Dončić','Jayson Tatum','Nikola Jokić','Shai Gilgeous-Alexander','Ja Morant','Zion Williamson','Anthony Edwards','Devin Booker','Joel Embiid','Damian Lillard','Kawhi Leonard','Paul George','Jimmy Butler','Bam Adebayo','Tyrese Haliburton','Donovan Mitchell'];
+
+
+let storeItems=[];
+for(let i=0;i<120;i++){
+  const cat=storeCategories[i%storeCategories.length];
+  const ti=i%storeTeams.length;
+  const base={jersey:110,tshirt:39,hat:34,shorts:54,accessories:45,collectibles:89}[cat];
+  const sale=i%7===0;const isNew=i%11===0&&!sale;
+  const player=cat==='jersey'?playerNames[i%playerNames.length]:null;
+  storeItems.push({id:i,category:cat,team:storeTeams[ti],color:storeColors[ti],name:player?`${player} Jersey`:i%3===0?`${storeTeams[ti]} ${cat.charAt(0).toUpperCase()+cat.slice(1)} — Edition ${i%4+1}`:`${storeTeams[ti]} ${cat.charAt(0).toUpperCase()+cat.slice(1)}`,price:sale?Math.round(base*.75):base,origPrice:sale?base:null,emoji:storeEmojis[cat],badge:sale?'sale':isNew?'new':null});
+}
+
+let cartCount=0,currentCat='all',currentPage=1;
+const PER_PAGE=25;
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function setActive(el){document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active'));el.classList.add('active');}
+function setMobileActive(el){document.querySelectorAll('.mobile-nav a').forEach(a=>a.classList.remove('active'));el.classList.add('active');}
+function toggleMobileNav(){
+  const mn=document.getElementById('mobile-nav');
+  const hb=document.getElementById('hamburger');
+  mn.classList.toggle('open');
+  hb.classList.toggle('open');
+}
+function closeMobileNav(){
+  document.getElementById('mobile-nav').classList.remove('open');
+  document.getElementById('hamburger').classList.remove('open');
+}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+function addToCart(name){cartCount++;const c=document.getElementById('cartCount');c.textContent=cartCount;c.classList.add('show');showToast('Added: '+name.slice(0,28)+'…');}
+
+function teamLogoSVG(abbr,color){
+  return `<svg width="28" height="28" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+    <circle cx="14" cy="14" r="13" fill="${color}22" stroke="${color}" stroke-width="1.5"/>
+    <text x="14" y="18" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="${abbr.length>3?6:7}" font-weight="900" fill="${color}">${abbr}</text>
+  </svg>`;
+}
+function renderStandings(){
+  [['east-standings',eastTeams],['west-standings',westTeams]].forEach(([id,teams])=>{
+    document.getElementById(id).innerHTML=teams.map(t=>{
+      const pct=(t.w/(t.w+t.l)).toFixed(3);
+      return `<div class="standing-row"><span class="standing-rank ${t.rank<=3?'top':''}">${t.rank}</span><span class="standing-team">${teamLogoSVG(t.abbr,t.color)}${t.name}</span><span class="standing-w">${t.w}</span><span class="standing-l">${t.l}</span><span class="standing-pct" style="color:${t.rank<=3?'var(--gold)':'rgba(255,255,255,.7)'}">${pct}</span></div>`;
+    }).join('');
+  });
+}
+
+function renderNews(){
+  document.getElementById('news-grid').innerHTML=newsItems.map(n=>`
+    <div class="news-card">
+      <div class="news-img" style="padding:0;overflow:hidden;position:relative;height:210px;">
+        <img src="${n.img}" alt="${n.title}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:1;transition:.5s;" loading="lazy" crossorigin="anonymous">
+        <div style="position:absolute;inset:0;background:linear-gradient(135deg,${n.color},transparent 60%);z-index:2;"></div>
+        <div style="position:absolute;inset:0;background:linear-gradient(to bottom,transparent 40%,rgba(4,6,13,.75));z-index:2;"></div>
+        <span class="news-tag" style="z-index:3;position:absolute;top:1rem;left:1rem;">${n.tag}</span>
+      </div>
+      <div class="news-body"><div class="news-title">${n.title}</div><div class="news-meta">${n.time}</div></div>
+    </div>`).join('');
+}
+
+function renderDateNav(){
+  const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const today=new Date();let html='';
+  for(let i=-3;i<=10;i++){const d=new Date(today);d.setDate(d.getDate()+i);html+=`<button class="date-btn ${i===0?'active':''}" onclick="this.parentNode.querySelectorAll('.date-btn').forEach(b=>b.classList.remove('active'));this.classList.add('active')"><span class="day">${days[d.getDay()]}</span>${months[d.getMonth()]} ${d.getDate()}</button>`;}
+  document.getElementById('date-nav').innerHTML=html;
+}
+
+function teamBadgeSVG(abbr,color,size){
+  const s=size||58;
+  return `<svg width="${s}" height="${s}" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+    <defs><linearGradient id="bg_${abbr}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${color}" stop-opacity=".3"/><stop offset="100%" stop-color="${color}" stop-opacity=".1"/></linearGradient></defs>
+    <circle cx="30" cy="30" r="28" fill="url(#bg_${abbr})" stroke="${color}" stroke-width="1.5"/>
+    <circle cx="30" cy="30" r="24" fill="none" stroke="${color}" stroke-width=".5" opacity=".4"/>
+    <text x="30" y="${abbr.length>3?34:36}" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="${abbr.length>3?10:13}" font-weight="900" fill="${color}" letter-spacing="-0.5">${abbr}</text>
+  </svg>`;
+}
+function renderGames(){
+  document.getElementById('games-list').innerHTML=gamesData.map(g=>`
+    <div class="game-card">
+      <div class="game-header"><span class="game-network">● ${g.network}</span><span class="game-time">${g.status}</span></div>
+      <div class="game-body">
+        <div class="game-team">${teamBadgeSVG(g.awayAbbr,g.awayColor)}<div class="team-info"><div class="tname">${g.awayAbbr}</div><div class="trecord">${g.away||g.awayAbbr}</div></div></div>
+        ${g.live?`<div><div class="gscore">${g.awayScore} – ${g.homeScore}</div><div style="text-align:center;"><span class="glive">LIVE</span></div></div>`:`<div class="game-vs">VS</div>`}
+        <div class="game-team away"><div class="team-info"><div class="tname">${g.homeAbbr}</div><div class="trecord">${g.home||g.homeAbbr}</div></div>${teamBadgeSVG(g.homeAbbr,g.homeColor)}</div>
+      </div>
+    </div>`).join('');
+}
+
+function renderAnalysis(){
+  const p1=document.getElementById('p1sel'),p2=document.getElementById('p2sel');
+  players.forEach((p,i)=>{p1.innerHTML+=`<option value="${i}">${p.name}</option>`;p2.innerHTML+=`<option value="${i}" ${i===1?'selected':''}>${p.name}</option>`;});
+  const maxPPG=Math.max(...teamScoringData.map(t=>t.ppg));
+  document.getElementById('scoring-chart').innerHTML=teamScoringData.map(t=>`<div class="bar-col"><div class="bar-fill" style="height:${Math.round((t.ppg/maxPPG)*145)}px;background:linear-gradient(to top,${t.conf==='E'?'var(--blue),var(--cyan)':'var(--red),var(--orange)'});box-shadow:0 0 15px ${t.conf==='E'?'rgba(41,121,255,.4)':'rgba(255,23,68,.4)'};"></div></div>`).join('');
+  document.getElementById('scoring-labels').innerHTML=teamScoringData.map(t=>`<div style="flex:1;text-align:center;font-family:var(--ff-c);font-size:10px;color:rgba(255,255,255,.35);">${t.team}<br>${t.ppg}</div>`).join('');
+  document.getElementById('scoring-leaders').innerHTML=players.slice(0,6).map(p=>`<div class="trend-row"><span style="font-family:var(--ff-c);font-size:13px;">${p.name}</span><span style="font-family:var(--ff-d);font-size:19px;background:linear-gradient(135deg,var(--cyan),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">${p.ppg}</span></div>`).join('');
+  document.getElementById('hot-streaks').innerHTML=[{team:'Oklahoma City',s:'12-game W streak'},{team:'Boston Celtics',s:'9-game W streak'},{team:'Indiana Pacers',s:'7-game W streak'}].map(s=>`<div class="trend-row"><span style="font-family:var(--ff-c);font-size:13px;">${s.team}</span><span style="font-family:var(--ff-c);font-size:11px;color:var(--orange);">🔥 ${s.s}</span></div>`).join('');
+  document.getElementById('upcoming-big').innerHTML=[{g:'BOS @ OKC',d:'Apr 24'},{g:'LAL @ DEN',d:'Apr 25'},{g:'MIA @ MIL',d:'Apr 26'}].map(x=>`<div class="trend-row"><span style="font-family:var(--ff-c);font-size:14px;font-weight:700;">${x.g}</span><span style="font-family:var(--ff-c);font-size:12px;color:rgba(255,255,255,.3);">${x.d}</span></div>`).join('');
+  renderCompare();
+}
+
+function renderCompare(){
+  const p1=players[document.getElementById('p1sel').value],p2=players[document.getElementById('p2sel').value];
+  const stats=[{key:'ppg',label:'PPG',max:40},{key:'rpg',label:'RPG',max:20},{key:'apg',label:'APG',max:15},{key:'fg',label:'FG%',max:70},{key:'fg3',label:'3P%',max:50}];
+  const seeds={
+    'Luka Dončić':'LukaDoncic','Nikola Jokić':'NikolaJokic','Shai Gilgeous-Alexander':'ShaiGA',
+    'Jayson Tatum':'JaysonTatum','Victor Wembanyama':'VictorWembanyama','Anthony Edwards':'AnthonyEdwards',
+    'Devin Booker':'DevinBooker','Tyrese Haliburton':'TyreseHaliburton'
+  };
+  const col=(p,grad,shadow,s1)=>`<div class="player-stat-col">
+    <div style="display:flex;align-items:center;gap:.8rem;margin-bottom:1rem;">
+      <div style="width:54px;height:54px;border-radius:50%;overflow:hidden;border:2px solid rgba(255,255,255,.15);flex-shrink:0;">
+        <img src="https://api.dicebear.com/9.x/avataaars/svg?seed=${seeds[p.name]||p.name.replace(/\s/g,'')}&backgroundColor=transparent" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'">
+      </div>
+      <div>
+        <div class="pstat-name" style="background:${grad};-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:0;">${p.name}</div>
+        <div style="font-family:var(--ff-c);font-size:11px;color:rgba(255,255,255,.35);">${p.team}</div>
+      </div>
+    </div>
+    ${stats.map(s=>`<div class="pstat-row"><span class="pstat-label">${s.label}</span><div class="pstat-bar"><div class="pstat-fill" style="width:${Math.min(100,(p[s.key]/s.max)*100)}%;background:${grad};box-shadow:0 0 6px ${shadow};"></div></div><span class="pstat-val">${p[s.key]}</span></div>`).join('')}
+  </div>`;
+  document.getElementById('player-compare').innerHTML=col(p1,'linear-gradient(135deg,var(--blue),var(--cyan))','rgba(41,121,255,.4)')+col(p2,'linear-gradient(135deg,var(--red),var(--orange))','rgba(255,23,68,.4)');
+}
+
+function renderTimeline(){
+  const isMobile = window.innerWidth <= 768;
+  document.getElementById('timeline-container').innerHTML=timelineEvents.map((e,i)=>{
+    const content=`<div class="tl-content"><div class="tl-year">${e.year}</div><div class="tl-event">${e.event}</div><div class="tl-desc">${e.desc}</div></div>`;
+    const dot='<div class="tl-dot"></div>';const empty='<div></div>';
+    if(isMobile){
+      return `<div class="timeline-item" style="grid-template-columns:1fr;padding-left:40px;position:relative;">${dot.replace('class="tl-dot"','class="tl-dot" style="position:absolute;left:12px;top:0;"')}${content}</div>`;
+    }
+    return `<div class="timeline-item">${i%2===0?content+dot+empty:empty+dot+content}</div>`;
+  }).join('');
+}
+
+function playerSilhouette(color){
+  return `<svg viewBox="0 0 80 130" xmlns="http://www.w3.org/2000/svg" style="width:80px;height:130px;opacity:.7">
+    <defs><linearGradient id="psg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${color}" stop-opacity=".9"/><stop offset="100%" stop-color="${color}" stop-opacity=".3"/></linearGradient></defs>
+    <!-- head -->
+    <ellipse cx="40" cy="18" rx="12" ry="13" fill="url(#psg)"/>
+    <!-- body/torso with jersey number suggestion -->
+    <path d="M24 35 Q20 38 16 45 L22 48 L22 78 L58 78 L58 48 L64 45 Q60 38 56 35 Q50 30 40 30 Q30 30 24 35Z" fill="url(#psg)"/>
+    <!-- arms -->
+    <path d="M22 48 L8 58 L12 62 L26 55Z" fill="url(#psg)"/>
+    <path d="M58 48 L72 58 L68 62 L54 55Z" fill="url(#psg)"/>
+    <!-- legs -->
+    <path d="M22 78 L18 118 L32 118 L40 90 L48 118 L62 118 L58 78Z" fill="url(#psg)"/>
+    <!-- ball -->
+    <circle cx="68" cy="72" r="10" fill="${color}" opacity=".5"/>
+    <path d="M59 72 Q68 65 77 72" stroke="rgba(255,255,255,.4)" stroke-width="1" fill="none"/>
+    <path d="M59 72 Q68 79 77 72" stroke="rgba(255,255,255,.4)" stroke-width="1" fill="none"/>
+  </svg>`;
+}
+
+function renderLegends(){
+  const seeds={
+    'Michael Jordan':'MichaelJordan23','LeBron James':'LeBronJames23',
+    'Kareem Abdul-Jabbar':'KareemAbdulJabbar33','Kobe Bryant':'KobeBryant24',
+    'Magic Johnson':'MagicJohnson32','Larry Bird':'LarryBird33',
+    'Wilt Chamberlain':'WiltChamberlain13',"Shaquille O'Neal":'ShaqONeal34'
+  };
+  document.getElementById('legends-grid').innerHTML=legends.map(l=>{
+    const ac=l.accentColor.replace('var(--red)','#ff1744').replace('var(--purple)','#d500f9').replace('var(--gold)','#ffd600').replace('var(--green)','#00e676').replace('var(--blue)','#2979ff').replace('var(--orange)','#ff6d00').replace('var(--cyan)','#00e5ff');
+    const seed=seeds[l.name]||l.name.replace(/\s/g,'').replace(/'/g,'');
+    return `<div class="legend-card">
+      <div class="legend-header" style="border-top:3px solid ${l.accentColor};min-height:200px;">
+        <div class="legend-header-bg" style="background:${l.headerGrad};position:absolute;inset:0;"></div>
+        <!-- BIG jersey number watermark -->
+        <div class="legend-number" style="z-index:1;">${l.number}</div>
+        <!-- Player avatar centered -->
+        <div style="position:relative;z-index:2;display:flex;justify-content:center;padding-top:.5rem;">
+          <div style="width:110px;height:110px;border-radius:50%;overflow:hidden;border:3px solid ${ac}66;box-shadow:0 0 30px ${ac}44,0 0 0 1px rgba(255,255,255,.08);background:linear-gradient(135deg,${ac}22,transparent);">
+            <img src="https://api.dicebear.com/9.x/avataaars/svg?seed=${seed}&backgroundColor=transparent&clotheColor=3C4F5C&accessoriesChance=30&facialHairChance=40" 
+                 style="width:100%;height:100%;object-fit:cover;"
+                 loading="lazy"
+                 onerror="this.outerHTML='<div style=\'width:110px;height:110px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:${ac}22;font-family:var(--ff-d);font-size:36px;color:${ac};\'>#${l.number}</div>'">
+          </div>
+        </div>
+        <div style="position:absolute;bottom:0;left:0;right:0;height:50px;background:linear-gradient(to top,rgba(8,13,26,.95),transparent);z-index:1;"></div>
+        <div class="legend-name" style="background:linear-gradient(135deg,#fff,${l.accentColor});-webkit-background-clip:text;-webkit-text-fill-color:transparent;position:relative;z-index:2;margin-top:.6rem;">${l.name}</div>
+        <div class="legend-teams" style="position:relative;z-index:2;">${l.teams}</div>
+        <div style="font-family:var(--ff-c);font-size:10px;color:rgba(255,255,255,.3);margin-top:.2rem;letter-spacing:1px;position:relative;z-index:2;">${l.era}</div>
+      </div>
+      <div class="legend-body">
+        <div class="legend-stat"><span class="lkey">PPG</span><span class="lval" style="color:${l.accentColor};">${l.ppg}</span></div>
+        <div class="legend-stat"><span class="lkey">RPG</span><span class="lval">${l.rpg}</span></div>
+        <div class="legend-stat"><span class="lkey">APG</span><span class="lval">${l.apg}</span></div>
+        <div class="legend-stat"><span class="lkey">Rings</span><span class="lval" style="color:var(--gold);">${'🏆'.repeat(Math.min(l.rings,6))}</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function getFiltered(){const q=document.getElementById('store-search').value.toLowerCase();return storeItems.filter(i=>(currentCat==='all'||i.category===currentCat)&&(!q||i.name.toLowerCase().includes(q)||i.team.toLowerCase().includes(q)));}
+
+function renderStore(){
+  const filtered=getFiltered();const total=Math.ceil(filtered.length/PER_PAGE)||1;
+  currentPage=Math.min(currentPage,total);
+  const items=filtered.slice((currentPage-1)*PER_PAGE,currentPage*PER_PAGE);
+  document.getElementById('store-grid').innerHTML=items.map(item=>`
+    <div class="store-item">
+      <div class="item-img" style="overflow:hidden;position:relative;background:radial-gradient(circle,${item.color}30,${item.color}08);"><div class="item-img-bg" style="background:radial-gradient(circle,${item.color}40,${item.color}10);"></div>${item.badge?`<span class="item-badge ${item.badge}">${item.badge==='sale'?'SALE':'NEW'}</span>`:''}<div style="display:flex;align-items:center;justify-content:center;height:100%;position:relative;z-index:2;">${getProductIcon(item.category,item.color,item.name)}</div></div>
+      <div class="item-body"><div class="item-team">${item.team}</div><div class="item-name">${item.name}</div><div class="item-price">$${item.price}${item.origPrice?`<span class="orig">$${item.origPrice}</span>`:''}</div></div>
+      <div class="item-actions"><button class="add-btn" onclick="addToCart('${item.name.replace(/'/g,"\\'")}')">Add to Cart</button><button class="wish-btn">♡</button></div>
+    </div>`).join('');
+  let pg='';for(let i=1;i<=total;i++)pg+=`<button class="page-btn ${i===currentPage?'active':''}" onclick="currentPage=${i};renderStore();">${i}</button>`;
+  document.getElementById('store-pagination').innerHTML=pg;
+}
+
+function filterByCategory(cat,btn){currentCat=cat;currentPage=1;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderStore();}
+function filterStore(){currentPage=1;renderStore();}
+
+// ── INIT ──
+window.addEventListener('load',()=>{
+  renderLeaders();renderStandings();renderNews();renderDateNav();renderGames();renderAnalysis();renderTimeline();renderLegends();renderStore();
+  setTimeout(()=>document.getElementById('loader').classList.add('hidden'),900);
+});
+document.querySelectorAll('.nav-links a').forEach(a=>a.addEventListener('click',e=>e.preventDefault()));
+
+// ── LOGIN SYSTEM ──
+const NBA_USERS = [
+  {email:'fan@nba.com',    password:'nba2024',    name:'NBA Fan',    initial:'NF'},
+  {email:'guest@nba.com',  password:'basketball', name:'Guest User', initial:'GU'},
+  {email:'admin@nba.com',  password:'admin123',   name:'Admin',      initial:'AD'},
+];
+
+function doLogin(){
+  const email    = document.getElementById('lf-email').value.trim().toLowerCase();
+  const password = document.getElementById('lf-pass').value;
+  const btn      = document.getElementById('lf-btn');
+  const errEl    = document.getElementById('lf-error');
+
+  if(!email || !password){
+    errEl.textContent = 'Please enter your email and password.';
+    errEl.classList.add('show');
+    return;
+  }
+
+  btn.classList.add('loading');
+  btn.textContent = '';
+  errEl.classList.remove('show');
+
+  setTimeout(()=>{
+    const user = NBA_USERS.find(u => u.email === email && u.password === password);
+    if(user){
+      sessionStorage.setItem('nba_user', JSON.stringify(user));
+      sessionStorage.setItem('nba_logged','true');
+      // Update nav
+      document.getElementById('nav-username').textContent = user.name;
+      document.getElementById('nav-avatar').textContent   = user.initial;
+      if(document.getElementById('mnav-username')) document.getElementById('mnav-username').textContent = user.name;
+      if(document.getElementById('mnav-avatar')) document.getElementById('mnav-avatar').textContent = user.initial;
+      // Fade out overlay
+      const overlay = document.getElementById('login-overlay');
+      overlay.classList.add('fade-out');
+      setTimeout(()=>{ overlay.style.display='none'; }, 600);
+      showToast('Welcome back, ' + user.name + '! 🏀');
+    } else {
+      btn.classList.remove('loading');
+      btn.textContent = 'Sign In to NBA.com';
+      errEl.textContent = 'Invalid email or password. Use the demo credentials below.';
+      errEl.classList.add('show');
+      document.getElementById('lf-pass').value = '';
+      document.getElementById('lf-pass').focus();
+    }
+  }, 1100);
+}
+
+function doLogout(){
+  sessionStorage.removeItem('nba_user');
+  sessionStorage.removeItem('nba_logged');
+  document.getElementById('lf-email').value  = '';
+  document.getElementById('lf-pass').value   = '';
+  document.getElementById('lf-btn').textContent = 'Sign In to NBA.com';
+  document.getElementById('lf-error').classList.remove('show');
+  const overlay = document.getElementById('login-overlay');
+  overlay.style.display = 'flex';
+  overlay.classList.remove('fade-out');
+  showPage('home');
+  setActive(document.getElementById('nav-home'));
+}
+
+// Allow Enter key on login form
+document.getElementById('lf-pass').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+document.getElementById('lf-email').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+
+// Restore session on refresh
+(function restoreSession(){
+  const stored = sessionStorage.getItem('nba_user');
+  if(stored && sessionStorage.getItem('nba_logged')){
+    const user = JSON.parse(stored);
+    document.getElementById('nav-username').textContent = user.name;
+    document.getElementById('nav-avatar').textContent   = user.initial;
+    document.getElementById('login-overlay').style.display = 'none';
+  }
+})();
+</script>
+</body>
+</html>
