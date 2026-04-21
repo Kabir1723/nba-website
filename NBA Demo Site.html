@@ -1286,37 +1286,36 @@ function getProductIcon(cat, color, name){
   }
 }
 
-// ── Player headshot via ui-avatars as fallback placeholder
-// Real player photos using picsum with deterministic seeds
+// ── Real NBA player headshots from NBA CDN ──
 const playerPhotos = {
-  'LeBron James':              'https://i.pravatar.cc/200?u=lebron',
-  'Stephen Curry':             'https://i.pravatar.cc/200?u=curry',
-  'Kevin Durant':              'https://i.pravatar.cc/200?u=durant',
-  'Giannis Antetokounmpo':     'https://i.pravatar.cc/200?u=giannis',
-  'Luka Dončić':               'https://i.pravatar.cc/200?u=luka',
-  'Jayson Tatum':              'https://i.pravatar.cc/200?u=tatum',
-  'Nikola Jokić':              'https://i.pravatar.cc/200?u=jokic',
-  'Shai Gilgeous-Alexander':   'https://i.pravatar.cc/200?u=sga',
-  'Ja Morant':                 'https://i.pravatar.cc/200?u=jamorant',
-  'Zion Williamson':           'https://i.pravatar.cc/200?u=zion',
-  'Anthony Edwards':           'https://i.pravatar.cc/200?u=antedwards',
-  'Devin Booker':              'https://i.pravatar.cc/200?u=booker',
-  'Joel Embiid':               'https://i.pravatar.cc/200?u=embiid',
-  'Damian Lillard':            'https://i.pravatar.cc/200?u=lillard',
-  'Kawhi Leonard':             'https://i.pravatar.cc/200?u=kawhi',
-  'Paul George':               'https://i.pravatar.cc/200?u=paulgeorge',
-  'Jimmy Butler':              'https://i.pravatar.cc/200?u=butler',
-  'Bam Adebayo':               'https://i.pravatar.cc/200?u=bam',
-  'Tyrese Haliburton':         'https://i.pravatar.cc/200?u=haliburton',
-  'Donovan Mitchell':          'https://i.pravatar.cc/200?u=mitchell',
-  'Victor Wembanyama':         'https://i.pravatar.cc/200?u=wemby',
-  'Michael Jordan':            'https://i.pravatar.cc/200?u=jordan23',
-  'Kobe Bryant':               'https://i.pravatar.cc/200?u=kobe24',
-  'Magic Johnson':             'https://i.pravatar.cc/200?u=magic32',
-  'Larry Bird':                'https://i.pravatar.cc/200?u=bird33',
-  'Kareem Abdul-Jabbar':       'https://i.pravatar.cc/200?u=kareem33',
-  "Shaquille O'Neal":          'https://i.pravatar.cc/200?u=shaq34',
-  'Wilt Chamberlain':          'https://i.pravatar.cc/200?u=wilt13',
+  'LeBron James':              'https://cdn.nba.com/headshots/nba/latest/1040x760/2544.png',
+  'Stephen Curry':             'https://cdn.nba.com/headshots/nba/latest/1040x760/201939.png',
+  'Kevin Durant':              'https://cdn.nba.com/headshots/nba/latest/1040x760/201142.png',
+  'Giannis Antetokounmpo':     'https://cdn.nba.com/headshots/nba/latest/1040x760/203507.png',
+  'Luka Dončić':               'https://cdn.nba.com/headshots/nba/latest/1040x760/1629029.png',
+  'Jayson Tatum':              'https://cdn.nba.com/headshots/nba/latest/1040x760/1628369.png',
+  'Nikola Jokić':              'https://cdn.nba.com/headshots/nba/latest/1040x760/203999.png',
+  'Shai Gilgeous-Alexander':   'https://cdn.nba.com/headshots/nba/latest/1040x760/1628983.png',
+  'Ja Morant':                 'https://cdn.nba.com/headshots/nba/latest/1040x760/1629630.png',
+  'Zion Williamson':           'https://cdn.nba.com/headshots/nba/latest/1040x760/1629627.png',
+  'Anthony Edwards':           'https://cdn.nba.com/headshots/nba/latest/1040x760/1630162.png',
+  'Devin Booker':              'https://cdn.nba.com/headshots/nba/latest/1040x760/1626164.png',
+  'Joel Embiid':               'https://cdn.nba.com/headshots/nba/latest/1040x760/203954.png',
+  'Damian Lillard':            'https://cdn.nba.com/headshots/nba/latest/1040x760/203081.png',
+  'Kawhi Leonard':             'https://cdn.nba.com/headshots/nba/latest/1040x760/202695.png',
+  'Paul George':               'https://cdn.nba.com/headshots/nba/latest/1040x760/202331.png',
+  'Jimmy Butler':              'https://cdn.nba.com/headshots/nba/latest/1040x760/202710.png',
+  'Bam Adebayo':               'https://cdn.nba.com/headshots/nba/latest/1040x760/1628389.png',
+  'Tyrese Haliburton':         'https://cdn.nba.com/headshots/nba/latest/1040x760/1630169.png',
+  'Donovan Mitchell':          'https://cdn.nba.com/headshots/nba/latest/1040x760/1628378.png',
+  'Victor Wembanyama':         'https://cdn.nba.com/headshots/nba/latest/1040x760/1641705.png',
+  'Michael Jordan':            'https://cdn.nba.com/headshots/nba/latest/1040x760/893.png',
+  'Kobe Bryant':               'https://cdn.nba.com/headshots/nba/latest/1040x760/977.png',
+  'Magic Johnson':             'https://cdn.nba.com/headshots/nba/latest/1040x760/77142.png',
+  'Larry Bird':                'https://cdn.nba.com/headshots/nba/latest/1040x760/76992.png',
+  'Kareem Abdul-Jabbar':       'https://cdn.nba.com/headshots/nba/latest/1040x760/76003.png',
+  "Shaquille O'Neal":          'https://cdn.nba.com/headshots/nba/latest/1040x760/406.png',
+  'Wilt Chamberlain':          'https://cdn.nba.com/headshots/nba/latest/1040x760/76375.png',
 };
 
 
@@ -1349,21 +1348,24 @@ function renderLeaders(){
   ];
   const el = document.getElementById('leaders-grid-dyn');
   if(!el) return;
-  el.innerHTML = leaderData.map(l=>`
+  el.innerHTML = leaderData.map(l=>{
+    const photoUrl = playerPhotos[l.name] || '';
+    return `
     <div class="leader-card" style="overflow:hidden;">
       <div class="leader-cat">${l.cat}</div>
       <div style="display:flex;justify-content:center;margin:.6rem 0;position:relative;">
         <div style="width:90px;height:90px;border-radius:50%;overflow:hidden;border:3px solid ${l.color}55;box-shadow:0 0 20px ${l.color}44;background:${l.bg};">
-          <img src="https://api.dicebear.com/9.x/avataaars/svg?seed=${l.seed}&backgroundColor=transparent&clothingColor=3C4F5C&skinColor=ae5d29&hairColor=2c1b18" 
-               style="width:100%;height:100%;object-fit:cover;" 
-               onerror="this.parentNode.innerHTML='<div style=\'width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,${l.color}44,${l.color}22);display:flex;align-items:center;justify-content:center;font-family:var(--ff-d);font-size:28px;color:${l.color};\'>${l.seed.slice(0,2).toUpperCase()}</div>'">
+          <img src="${photoUrl}"
+               style="width:100%;height:100%;object-fit:cover;object-position:top center;"
+               onerror="this.parentNode.innerHTML='<div style=\'width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,${l.color}44,${l.color}22);display:flex;align-items:center;justify-content:center;font-family:var(--ff-d);font-size:28px;color:${l.color};\'>${l.name.slice(0,2).toUpperCase()}</div>'">
         </div>
       </div>
       <div class="leader-num" style="color:${l.color};-webkit-text-fill-color:${l.color};">${l.num}</div>
       <div class="leader-unit">${l.unit}</div>
       <div class="leader-name">${l.name}</div>
       <div class="leader-team">${l.team}</div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 }
 
 // ── STORE ──
@@ -1485,8 +1487,8 @@ function renderCompare(){
   };
   const col=(p,grad,shadow,s1)=>`<div class="player-stat-col">
     <div style="display:flex;align-items:center;gap:.8rem;margin-bottom:1rem;">
-      <div style="width:54px;height:54px;border-radius:50%;overflow:hidden;border:2px solid rgba(255,255,255,.15);flex-shrink:0;">
-        <img src="https://api.dicebear.com/9.x/avataaars/svg?seed=${seeds[p.name]||p.name.replace(/\s/g,'')}&backgroundColor=transparent" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'">
+      <div style="width:54px;height:54px;border-radius:50%;overflow:hidden;border:2px solid rgba(255,255,255,.15);flex-shrink:0;background:#0c1220;">
+        <img src="${playerPhotos[p.name]||''}" style="width:100%;height:100%;object-fit:cover;object-position:top center;" onerror="this.style.display='none'">
       </div>
       <div>
         <div class="pstat-name" style="background:${grad};-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:0;">${p.name}</div>
@@ -1538,17 +1540,17 @@ function renderLegends(){
   };
   document.getElementById('legends-grid').innerHTML=legends.map(l=>{
     const ac=l.accentColor.replace('var(--red)','#ff1744').replace('var(--purple)','#d500f9').replace('var(--gold)','#ffd600').replace('var(--green)','#00e676').replace('var(--blue)','#2979ff').replace('var(--orange)','#ff6d00').replace('var(--cyan)','#00e5ff');
-    const seed=seeds[l.name]||l.name.replace(/\s/g,'').replace(/'/g,'');
+    const photoUrl = playerPhotos[l.name] || '';
     return `<div class="legend-card">
       <div class="legend-header" style="border-top:3px solid ${l.accentColor};min-height:200px;">
         <div class="legend-header-bg" style="background:${l.headerGrad};position:absolute;inset:0;"></div>
         <!-- BIG jersey number watermark -->
         <div class="legend-number" style="z-index:1;">${l.number}</div>
-        <!-- Player avatar centered -->
+        <!-- Player photo centered -->
         <div style="position:relative;z-index:2;display:flex;justify-content:center;padding-top:.5rem;">
-          <div style="width:110px;height:110px;border-radius:50%;overflow:hidden;border:3px solid ${ac}66;box-shadow:0 0 30px ${ac}44,0 0 0 1px rgba(255,255,255,.08);background:linear-gradient(135deg,${ac}22,transparent);">
-            <img src="https://api.dicebear.com/9.x/avataaars/svg?seed=${seed}&backgroundColor=transparent&clotheColor=3C4F5C&accessoriesChance=30&facialHairChance=40" 
-                 style="width:100%;height:100%;object-fit:cover;"
+          <div style="width:110px;height:110px;border-radius:50%;overflow:hidden;border:3px solid ${ac}66;box-shadow:0 0 30px ${ac}44,0 0 0 1px rgba(255,255,255,.08);background:linear-gradient(135deg,${ac}22,#04060d);">
+            <img src="${photoUrl}"
+                 style="width:100%;height:100%;object-fit:cover;object-position:top center;"
                  loading="lazy"
                  onerror="this.outerHTML='<div style=\'width:110px;height:110px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:${ac}22;font-family:var(--ff-d);font-size:36px;color:${ac};\'>#${l.number}</div>'">
           </div>
